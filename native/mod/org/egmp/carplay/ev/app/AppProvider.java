@@ -68,7 +68,7 @@ public final class AppProvider {
         if(!next.binder.Iap2SvcInit(next.listener,info))throw new IllegalStateException("listener refused");
         } catch(Throwable failure){instance=null;next.close();throw failure;}
         mod.log("CarPlayEV semantic listener registered");
-        mod.log("CarPlayEV consumption scale "+next.source.appliedScale+(next.source.appliedScale==1.0?" (profile values; learning)":" (learned from driving)"));
+        mod.log(String.format(java.util.Locale.US,"CarPlayEV consumption scales: slow %.3f, fast %.3f",next.source.lowScale,next.source.highScale)+(next.source.lowScale==1.0 && next.source.highScale==1.0?" (the model's table; learning)":" (learned from driving)"));
     }
     public static synchronized void stop(){if(instance!=null){instance.close();instance=null;}}
     private synchronized void begin(){

@@ -5,7 +5,7 @@ This folder is not installed.
 
 | Path | What it is |
 |------|------------|
-| `ev/` | `Ev` (the calls from the patched methods), `Mod` (log, fixed settings, the state file), `Profile` (the mod's `profile.json`), `Precondition` (automatic battery preconditioning, shared by both phones) |
+| `ev/` | `Ev` (the calls from the patched methods), `Mod` (log, fixed settings, the state file), `Profile` (the mod's `profile.json`, with `Profile.Tables`: consumption per model), `Precondition` (automatic battery preconditioning, shared by both phones) |
 | `mod/` | The mod's classes (Java) |
 | `lib/` | The source of `files/libcarplayev.so` (C; `bridge_jni.c` includes the others) |
 | `porter/` | The smali pack `files/porter` is made from (not published: it holds the stock app) |
@@ -40,9 +40,10 @@ conditioning, and gives up when the indicator isn't on in 2 minutes. Test: `tool
 ## Android Auto (`aa/`)
 
 `Aa` (in HKMC_GPM) uses the same `VehicleSource`, `Profile` and `Calibration` as CarPlay; what is learned is one file for both
-(`/data/nemesis/epp/state/ev-calibration.json`), from drives with either phone. CarPlay uses one overall scale. Android Auto uses
-its own (`road_*`): only windows averaging 70 km/h or more, each against `RoadModel` at that speed, so easy
-city driving can't make the highway look cheap. Neither scale goes more than 10 % below the profile. `AaModel` writes it as Google's energy model: `0x8003`, then a sensor batch
+(`/data/nemesis/epp/state/ev-calibration.json`), from drives with either phone. `Calibration` learns two scales against the
+car's table (`Profile.Tables`, see `ev/tables/README.md`): slow driving (45 km/h and below) and fast driving (110 km/h and
+above), linear between, so easy city driving can't make the highway look cheap. CarPlay applies them to all ten values;
+Android Auto takes the table at 110 km/h with the scale there. Neither goes more than 15 % below the table. `AaModel` writes it as Google's energy model: `0x8003`, then a sensor batch
 with field 23. Fields used: 1 battery (2 reserve, 3 current, 4 full, Wh; 6 air density), 2 road load (1 A, 2 B, 3 C), 3.7 drive
 losses, 4.1 charge power by energy, 5.4 pack losses, 7 climate power by temperature, 8.1 charging times by charger power.
 Google doesn't publish the format: the numbers come from aa-proxy-rs's `ev.proto` and willemcvu/egmp-aa-ev-feat's research notes

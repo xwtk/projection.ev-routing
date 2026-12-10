@@ -259,7 +259,7 @@ public final class Aa {
                     return;
                 }
                 VehicleSource v = new VehicleSource(c, profile);
-                m.log("Android Auto: consumption scale " + v.roadScale + (v.roadScale == 1 ? " (profile; learning on faster roads)" : " (learned on faster roads)"));
+                m.log("Android Auto: consumption scale at 110 km/h " + v.roadScale + (v.roadScale == 1 ? " (the model's table; learning)" : " (learned from driving)"));
                 byte[] last = null;
                 long at = 0;
                 while (!over()) {

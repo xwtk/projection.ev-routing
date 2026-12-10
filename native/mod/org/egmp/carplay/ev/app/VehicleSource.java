@@ -23,8 +23,9 @@ public final class VehicleSource {
     private Object adapter,binder;
     private Integer lastAuxiliary;
     private final Calibration calibration;
-    public final double appliedScale;
-    /** for Android Auto: battery Wh/m at RoadModel.REF_MPS, the profile's mean with the scale learned on faster roads */
+    /** the learned scales for slow and fast driving (Calibration), 1 until learned; applied to the table */
+    public final double lowScale,highScale;
+    /** for Android Auto: battery Wh/m at RoadModel.REF_MPS (110 km/h), from the table with the fast-driving scale */
     public final double roadWhPerM,roadScale;
     private long auxiliaryHeldNs;
     public VehicleSource(Object service,String source) throws Exception {
@@ -46,11 +47,12 @@ public final class VehicleSource {
         if(ch.getInt("model_id")!=12582922 || co.getInt("model_id")!=12582921)throw new IllegalArgumentException("contract roles");
         JSONObject cp=ch.getJSONObject("vehicle_parameters"),vp=co.getJSONObject("vehicle_parameters");
         if(cp.getJSONArray("vehicle_energy_axis_wh").length()!=11 || cp.getJSONArray("vehicle_charge_axis_w").length()!=11 || cp.getJSONArray("energy_w_per_h").length()!=21 || vp.getJSONArray("vehicle_consumption_values_wh_per_m").length()!=10)throw new IllegalArgumentException("contract shape");
-        JSONArray values=vp.getJSONArray("vehicle_consumption_values_wh_per_m");double sum=0;
-        for(int i=0;i<values.length();i++)sum+=values.getDouble(i);
-        calibration=Calibration.load(calibrationFile(service),sum/values.length()*1000.0,maxWh);
-        appliedScale=calibration.scale();roadScale=calibration.roadScale();roadWhPerM=sum/values.length()*roadScale;
-        if(appliedScale!=1.0)for(int i=0;i<values.length();i++)values.put(i,Math.round(values.getDouble(i)*appliedScale*100000.0)/100000.0);
+        JSONArray values=vp.getJSONArray("vehicle_consumption_values_wh_per_m");double[] base=new double[values.length()];
+        for(int i=0;i<base.length;i++){base[i]=values.getDouble(i);if(Double.isNaN(base[i]) || base[i]<=0 || base[i]>1)throw new IllegalArgumentException("consumption value");}
+        calibration=Calibration.load(calibrationFile(service),p.optString("profile_id",""),base,maxWh);
+        double[] scales=calibration.scales();lowScale=scales[0];highScale=scales[1];
+        roadScale=Calibration.at(scales,RoadModel.REF_MPS*3.6);roadWhPerM=epp.ev.Profile.Tables.at(base,RoadModel.REF_MPS*3.6)*roadScale;
+        for(int i=0;i<base.length;i++)values.put(i,Math.round(base[i]*Calibration.at(scales,epp.ev.Profile.Tables.SPEEDS_KMH[i])*100000.0)/100000.0);
         charging=ch.toString();consumption=co.toString();
         bounded(charging);bounded(consumption);
         double aux=co.getJSONObject("vehicle_parameters").getDouble("vehicle_auxiliary_power_w");
