@@ -15,12 +15,13 @@ import org.egmp.carplay.ev.app.NativeBridge;
  * ev_routing is read once, when the app starts (Iap2SvcManager.onCreate); off, every entry point returns at once.
  */
 public final class Ev {
-    static final String VERSION = "0.4.3-ioniq6.15.1";
+    static final String VERSION = "0.4.3-ioniq6.15.2";
     private static final Map<Object, Boolean> STARTED = new WeakHashMap<Object, Boolean>();
     private static boolean booted;
     private static volatile Mod mod;
     private static volatile Precondition precondition;   // null: ev_precondition is off
     private static volatile boolean armed;   // libiap2session hands the phone's charging stop to libcarplayev.so (livepatch applied)
+    private static volatile boolean loaded;   // libcarplayev.so is loaded (start): EV routing is on
     private static final Object NONE = new Object();
     // the last RouteGuidanceUpdate values (what 0x78 carried), as the phone sends only what changed
     private static int guidance = -1, meters = -1, seconds = -1;
@@ -69,36 +70,92 @@ public final class Ev {
         synchronized (STARTED) { // before AppProvider.start, which calls onBind itself
             if (STARTED.put(service, Boolean.TRUE) != null) return;
         }
-        Car car = Car.get(service);
-        if (car.known()) start(m, service, car);
+        // Car.read, not Car.get: get keeps the first answer with an engine type, even one without the battery's capacity
+        Car car = startable(m, Car.read(service));
+        if (car != null) start(m, service, car);
         else waitForCar(m, service);
     }
 
-    /** the car's HSCAN service can come up after Iap2ServerApp: asks every 2 s for 2 min, then starts on the main thread */
+    /**
+     * The car to start with now, null to keep asking: the car once ready, or, without an engine type, electric if the head
+     * unit is an EV's and the BMS gave the battery's capacity (a 2022 EV6 USA answered engine type 0 for whole drives,
+     * 2026-12-09, with its capacity known). Car.model names only battery EVs, so that is the car a late engine type would
+     * give; starting at once lets the iPhone's identification, ~25 s after a boot, carry the EV routing.
+     */
+    static Car startable(Mod m, Car car) {
+        if (ready(car)) return car;
+        if (car.known() || car.capacityWh <= 0) return null;
+        String ev = evModel();
+        if (ev.length() == 0) return null;
+        if (m != null) m.log("CarPlayEV no engine type from the car; the head unit is a " + ev + "'s: taken as electric");
+        return new Car(Car.ELECTRIC, car.name.length() > 0 ? car.name : ev, car.capacityRaw, car.market);
+    }
+
+    /** the car said what start needs: its engine type, and the battery's capacity if it plugs in */
+    static boolean ready(Car car) {
+        return car.known() && (!car.plugs() || car.capacityWh > 0);
+    }
+
+    /**
+     * The EV the head unit's build is for (Car.model of the model code in ro.build.product, product2 or product3), "" if
+     * not one. Car.model names only battery EVs.
+     */
+    static String evModel() {
+        for (String prop : new String[]{"ro.build.product", "ro.build.product2", "ro.build.product3"}) {
+            String name = Car.model(Car.field(prop, 0));
+            if (name.length() > 0) return name;
+        }
+        return "";
+    }
+
+    private static volatile Thread waiter;
+
+    /**
+     * The car's HSCAN service and BMS can come up after Iap2ServerApp, or later still: asks every 2 s for 2 min, then every
+     * 15 s until startable gives a car, and starts on the main thread. Still no engine type after 2 min on a head unit
+     * that isn't an EV's: starts as read, and start turns EV routing off, as before.
+     */
     private static void waitForCar(final Mod m, final Object service) {
-        m.log("CarPlayEV waiting for the car's engine type");
-        new Thread("CarPlayEVCar") {
+        m.log("CarPlayEV waiting for the car's engine type and battery capacity");
+        Thread t = new Thread("CarPlayEVCar") {
             @Override
             public void run() {
-                Car car = null;
-                for (int i = 0; i < 60; i++) {
+                final Thread self = this;
+                Car car;
+                boolean said = false;
+                for (int i = 1; ; i++) {
                     try {
-                        Thread.sleep(2000);
+                        Thread.sleep(i <= 60 ? 2000 : 15000);
                     } catch (InterruptedException e) {
                         return;
                     }
-                    car = Car.get(service);
-                    if (car.known()) break;
+                    if (waiter != self) return;   // the service ended (destroyed) or another wait took over
+                    car = Car.read(service);
+                    Car go = startable(m, car);
+                    if (go != null) {
+                        car = go;
+                        break;
+                    }
+                    if (i < 60) continue;
+                    if (!car.known() && evModel().length() == 0) break;   // not an EV's head unit: start says why it's off
+                    if (!said) {
+                        said = true;
+                        m.log("CarPlayEV still no " + (car.known() ? "battery capacity" : "engine type or battery capacity") + " from the car (" + car + "); asking every 15 s");
+                    }
                 }
                 final Car got = car;
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
                     @Override
                     public void run() {
+                        if (waiter != self) return;
+                        waiter = null;
                         Ev.start(m, service, got);
                     }
                 });
             }
-        }.start();
+        };
+        waiter = t;
+        t.start();
     }
 
     private static void start(Mod m, Object service, Car car) {
@@ -110,6 +167,7 @@ public final class Ev {
                 return;
             }
             NativeBridge.load("/system/lib/libcarplayev.so");
+            loaded = true;
             String[] ports = car.carplayConnectors();
             m.log("CarPlayEV ports: " + Car.portName(ports[0]) + " + " + Car.portName(ports[1]) + " (market " + (car.market.length() > 0 ? car.market : "unknown") + ")");
             AppProvider.start(m, m, service, profile);
@@ -127,6 +185,9 @@ public final class Ev {
     public static void destroyed() {
         Mod m = mod;
         if (m == null) return;
+        Thread w = waiter;
+        waiter = null;
+        if (w != null) w.interrupt();
         try {
             rgStop("service destroyed");
             AppProvider.stop();
@@ -186,6 +247,8 @@ public final class Ev {
                     return;
                 }
                 if (guidance != 1) return;
+                // without libcarplayev.so (EV routing off for this car) there is no charging stop to read: rgEv isn't there
+                if (!loaded) return;
                 int[] rg = NativeBridge.rgEv();   // {change count, stop type (-1 none), DC, max W, arrival Wh}
                 if (rg != null && rg.length >= 5) {
                     if (rg[0] != rgSeen) {
