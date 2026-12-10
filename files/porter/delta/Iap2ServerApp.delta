@@ -1839,7 +1839,7 @@ N Lepp/ev/Ev$1$1; epp/ev/Ev$1$1.smali 85
     .registers 4
 
     # getter for: Lepp/ev/Ev;->waiter:Ljava/lang/Thread;
-    invoke-static {}, Lepp/ev/Ev;->access$000()Ljava/lang/Thread;
+    invoke-static {}, Lepp/ev/Ev;->access$200()Ljava/lang/Thread;
 
     move-result-object v0
 
@@ -1853,7 +1853,7 @@ N Lepp/ev/Ev$1$1; epp/ev/Ev$1$1.smali 85
     const/4 v0, 0x0
 
     # setter for: Lepp/ev/Ev;->waiter:Ljava/lang/Thread;
-    invoke-static {v0}, Lepp/ev/Ev;->access$002(Ljava/lang/Thread;)Ljava/lang/Thread;
+    invoke-static {v0}, Lepp/ev/Ev;->access$202(Ljava/lang/Thread;)Ljava/lang/Thread;
 
     iget-object v0, p0, Lepp/ev/Ev$1$1;->this$0:Lepp/ev/Ev$1;
 
@@ -1866,12 +1866,12 @@ N Lepp/ev/Ev$1$1; epp/ev/Ev$1$1.smali 85
     iget-object v2, p0, Lepp/ev/Ev$1$1;->val$got:Lepp/ev/Car;
 
     # invokes: Lepp/ev/Ev;->start(Lepp/ev/Mod;Ljava/lang/Object;Lepp/ev/Car;)V
-    invoke-static {v0, v1, v2}, Lepp/ev/Ev;->access$100(Lepp/ev/Mod;Ljava/lang/Object;Lepp/ev/Car;)V
+    invoke-static {v0, v1, v2}, Lepp/ev/Ev;->access$300(Lepp/ev/Mod;Ljava/lang/Object;Lepp/ev/Car;)V
 
     return-void
 .end method
 
-N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 186
+N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 229
 .class Lepp/ev/Ev$1;
 .super Ljava/lang/Thread;
 .source "Ev.java"
@@ -1895,12 +1895,12 @@ N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 186
 
 
 # direct methods
-.method constructor <init>(Ljava/lang/String;Ljava/lang/Object;Lepp/ev/Mod;)V
+.method constructor <init>(Ljava/lang/String;Lepp/ev/Mod;Ljava/lang/Object;)V
     .registers 4
 
-    iput-object p2, p0, Lepp/ev/Ev$1;->val$service:Ljava/lang/Object;
+    iput-object p2, p0, Lepp/ev/Ev$1;->val$m:Lepp/ev/Mod;
 
-    iput-object p3, p0, Lepp/ev/Ev$1;->val$m:Lepp/ev/Mod;
+    iput-object p3, p0, Lepp/ev/Ev$1;->val$service:Ljava/lang/Object;
 
     invoke-direct {p0, p1}, Ljava/lang/Thread;-><init>(Ljava/lang/String;)V
 
@@ -1910,83 +1910,98 @@ N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 186
 
 # virtual methods
 .method public run()V
-    .registers 7
+    .registers 9
 
-    const/4 v0, 0x0
+    iget-object v0, p0, Lepp/ev/Ev$1;->val$m:Lepp/ev/Mod;
 
-    const/4 v1, 0x1
+    iget-object v1, p0, Lepp/ev/Ev$1;->val$service:Ljava/lang/Object;
 
-    const/4 v2, 0x1
+    # invokes: Lepp/ev/Ev;->listen(Lepp/ev/Mod;Ljava/lang/Object;Ljava/lang/Thread;)V
+    invoke-static {v0, v1, p0}, Lepp/ev/Ev;->access$000(Lepp/ev/Mod;Ljava/lang/Object;Ljava/lang/Thread;)V
 
-    :goto_3
-    const/16 v3, 0x3c
+    :try_start_7
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
-    if-gt v2, v3, :cond_a
+    move-result-wide v0
 
-    const-wide/16 v4, 0x7d0
+    const-wide/32 v2, 0x1d4c0
 
-    goto :goto_c
+    add-long/2addr v0, v2
 
-    :cond_a
-    const-wide/16 v4, 0x3a98
+    const/4 v2, 0x0
 
-    :goto_c
-    :try_start_c
-    invoke-static {v4, v5}, Ljava/lang/Thread;->sleep(J)V
-    :try_end_f
-    .catch Ljava/lang/InterruptedException; {:try_start_c .. :try_end_f} :catch_7c
+    :cond_10
+    :goto_10
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
+    move-result-wide v3
+    :try_end_14
+    .catchall {:try_start_7 .. :try_end_14} :catchall_94
+
+    :try_start_14
+    # getter for: Lepp/ev/Ev;->fastUntil:J
+    invoke-static {}, Lepp/ev/Ev;->access$100()J
+
+    move-result-wide v5
+
+    cmp-long v7, v3, v5
+
+    if-gez v7, :cond_1f
+
+    const-wide/16 v3, 0x3e8
+
+    goto :goto_28
+
+    :cond_1f
+    cmp-long v5, v3, v0
+
+    if-gez v5, :cond_26
+
+    const-wide/16 v3, 0x7d0
+
+    goto :goto_28
+
+    :cond_26
+    const-wide/16 v3, 0x3a98
+
+    :goto_28
+    invoke-static {v3, v4}, Ljava/lang/Thread;->sleep(J)V
+    :try_end_2b
+    .catch Ljava/lang/InterruptedException; {:try_start_14 .. :try_end_2b} :catch_2b
+    .catchall {:try_start_14 .. :try_end_2b} :catchall_94
+
+    :catch_2b
+    :try_start_2b
     # getter for: Lepp/ev/Ev;->waiter:Ljava/lang/Thread;
-    invoke-static {}, Lepp/ev/Ev;->access$000()Ljava/lang/Thread;
+    invoke-static {}, Lepp/ev/Ev;->access$200()Ljava/lang/Thread;
 
-    move-result-object v4
+    move-result-object v3
+    :try_end_2f
+    .catchall {:try_start_2b .. :try_end_2f} :catchall_94
 
-    if-eq v4, p0, :cond_16
+    if-eq v3, p0, :cond_35
+
+    # invokes: Lepp/ev/Ev;->unlisten(Ljava/lang/Thread;)V
+    invoke-static {p0}, Lepp/ev/Ev;->access$400(Ljava/lang/Thread;)V
 
     return-void
 
-    :cond_16
-    iget-object v4, p0, Lepp/ev/Ev$1;->val$service:Ljava/lang/Object;
+    :cond_35
+    :try_start_35
+    iget-object v3, p0, Lepp/ev/Ev$1;->val$service:Ljava/lang/Object;
 
-    invoke-static {v4}, Lepp/ev/Car;->read(Ljava/lang/Object;)Lepp/ev/Car;
-
-    move-result-object v4
-
-    iget-object v5, p0, Lepp/ev/Ev$1;->val$m:Lepp/ev/Mod;
-
-    invoke-static {v5, v4}, Lepp/ev/Ev;->startable(Lepp/ev/Mod;Lepp/ev/Car;)Lepp/ev/Car;
-
-    move-result-object v5
-
-    if-eqz v5, :cond_26
-
-    move-object v4, v5
-
-    goto :goto_39
-
-    :cond_26
-    if-ge v2, v3, :cond_29
-
-    goto :goto_79
-
-    :cond_29
-    invoke-virtual {v4}, Lepp/ev/Car;->known()Z
-
-    move-result v3
-
-    if-nez v3, :cond_4b
-
-    invoke-static {}, Lepp/ev/Ev;->evModel()Ljava/lang/String;
+    invoke-static {v3}, Lepp/ev/Car;->read(Ljava/lang/Object;)Lepp/ev/Car;
 
     move-result-object v3
 
-    invoke-virtual {v3}, Ljava/lang/String;->length()I
+    iget-object v4, p0, Lepp/ev/Ev$1;->val$m:Lepp/ev/Mod;
 
-    move-result v3
+    invoke-static {v4, v3}, Lepp/ev/Ev;->startable(Lepp/ev/Mod;Lepp/ev/Car;)Lepp/ev/Car;
 
-    if-nez v3, :cond_4b
+    move-result-object v4
 
-    :goto_39
+    if-eqz v4, :cond_58
+
     new-instance v0, Landroid/os/Handler;
 
     invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
@@ -2000,71 +2015,164 @@ N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 186
     invoke-direct {v1, p0, p0, v4}, Lepp/ev/Ev$1$1;-><init>(Lepp/ev/Ev$1;Ljava/lang/Thread;Lepp/ev/Car;)V
 
     invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+    :try_end_54
+    .catchall {:try_start_35 .. :try_end_54} :catchall_94
+
+    # invokes: Lepp/ev/Ev;->unlisten(Ljava/lang/Thread;)V
+    invoke-static {p0}, Lepp/ev/Ev;->access$400(Ljava/lang/Thread;)V
 
     return-void
 
-    :cond_4b
-    if-nez v0, :cond_79
+    :cond_58
+    :try_start_58
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
-    iget-object v0, p0, Lepp/ev/Ev$1;->val$m:Lepp/ev/Mod;
+    move-result-wide v4
 
-    new-instance v3, Ljava/lang/StringBuilder;
+    cmp-long v6, v4, v0
+
+    if-gez v6, :cond_61
+
+    goto :goto_10
+
+    :cond_61
+    if-nez v2, :cond_10
+
+    iget-object v2, p0, Lepp/ev/Ev$1;->val$m:Lepp/ev/Mod;
+
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
 
     const-string v5, "CarPlayEV still no "
 
-    invoke-direct {v3, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v4}, Lepp/ev/Car;->known()Z
+    invoke-virtual {v3}, Lepp/ev/Car;->known()Z
 
     move-result v5
 
-    if-eqz v5, :cond_5f
+    if-eqz v5, :cond_78
 
     const-string v5, "battery capacity"
 
-    goto :goto_61
+    goto :goto_7a
 
-    :cond_5f
+    :cond_78
     const-string v5, "engine type or battery capacity"
 
-    :goto_61
-    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    :goto_7a
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v5, " from the car ("
 
-    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
-    const-string v4, "); asking every 15 s"
+    const-string v3, "); asking every 15 s, and every second for 30 s after the power state changes"
 
-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v3
 
-    invoke-virtual {v0, v3}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
+    invoke-virtual {v2, v3}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
+    :try_end_91
+    .catchall {:try_start_58 .. :try_end_91} :catchall_94
 
-    const/4 v0, 0x1
+    const/4 v2, 0x1
 
-    :cond_79
-    :goto_79
-    add-int/lit8 v2, v2, 0x1
+    goto/16 :goto_10
 
-    goto :goto_3
+    :catchall_94
+    move-exception v0
 
-    :catch_7c
+    # invokes: Lepp/ev/Ev;->unlisten(Ljava/lang/Thread;)V
+    invoke-static {p0}, Lepp/ev/Ev;->access$400(Ljava/lang/Thread;)V
+
+    goto :goto_9a
+
+    :goto_99
+    throw v0
+
+    :goto_9a
+    goto :goto_99
+.end method
+
+N Lepp/ev/Ev$2; epp/ev/Ev$2.smali 62
+.class Lepp/ev/Ev$2;
+.super Landroid/content/BroadcastReceiver;
+.source "Ev.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lepp/ev/Ev;->listen(Lepp/ev/Mod;Ljava/lang/Object;Ljava/lang/Thread;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = null
+.end annotation
+
+
+# instance fields
+.field final synthetic val$t:Ljava/lang/Thread;
+
+
+# direct methods
+.method constructor <init>(Ljava/lang/Thread;)V
+    .registers 2
+
+    iput-object p1, p0, Lepp/ev/Ev$2;->val$t:Ljava/lang/Thread;
+
+    invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
+
     return-void
 .end method
 
-N Lepp/ev/Ev; epp/ev/Ev.smali 1459
+
+# virtual methods
+.method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    .registers 5
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+
+    move-result-wide p1
+
+    const-wide/16 v0, 0x7530
+
+    add-long/2addr p1, v0
+
+    # setter for: Lepp/ev/Ev;->fastUntil:J
+    invoke-static {p1, p2}, Lepp/ev/Ev;->access$102(J)J
+
+    # getter for: Lepp/ev/Ev;->waiter:Ljava/lang/Thread;
+    invoke-static {}, Lepp/ev/Ev;->access$200()Ljava/lang/Thread;
+
+    move-result-object p1
+
+    iget-object p2, p0, Lepp/ev/Ev$2;->val$t:Ljava/lang/Thread;
+
+    if-ne p1, p2, :cond_15
+
+    invoke-virtual {p2}, Ljava/lang/Thread;->interrupt()V
+
+    :cond_15
+    return-void
+.end method
+
+N Lepp/ev/Ev; epp/ev/Ev.smali 1662
 .class public final Lepp/ev/Ev;
 .super Ljava/lang/Object;
 .source "Ev.java"
 
 
 # static fields
+.field static final ACC_STATUS_CHANGED:Ljava/lang/String; = "com.hkmc.intent.action.ACTION_ACC_STATUS_CHANGED"
+
 .field private static final NONE:Ljava/lang/Object;
 
 .field private static final STARTED:Ljava/util/Map;
@@ -2084,6 +2192,8 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1459
 
 .field private static booted:Z
 
+.field private static volatile fastUntil:J
+
 .field private static guidance:I
 
 .field private static volatile loaded:Z
@@ -2091,6 +2201,12 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1459
 .field private static meters:I
 
 .field private static volatile mod:Lepp/ev/Mod;
+
+.field private static volatile power:Landroid/content/BroadcastReceiver;
+
+.field private static volatile powerService:Ljava/lang/Object;
+
+.field private static volatile powerWait:Ljava/lang/Thread;
 
 .field private static volatile precondition:Lepp/ev/Precondition;
 
@@ -2138,7 +2254,31 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1459
     return-void
 .end method
 
-.method static synthetic access$000()Ljava/lang/Thread;
+.method static synthetic access$000(Lepp/ev/Mod;Ljava/lang/Object;Ljava/lang/Thread;)V
+    .registers 3
+
+    invoke-static {p0, p1, p2}, Lepp/ev/Ev;->listen(Lepp/ev/Mod;Ljava/lang/Object;Ljava/lang/Thread;)V
+
+    return-void
+.end method
+
+.method static synthetic access$100()J
+    .registers 2
+
+    sget-wide v0, Lepp/ev/Ev;->fastUntil:J
+
+    return-wide v0
+.end method
+
+.method static synthetic access$102(J)J
+    .registers 2
+
+    sput-wide p0, Lepp/ev/Ev;->fastUntil:J
+
+    return-wide p0
+.end method
+
+.method static synthetic access$200()Ljava/lang/Thread;
     .registers 1
 
     sget-object v0, Lepp/ev/Ev;->waiter:Ljava/lang/Thread;
@@ -2146,7 +2286,7 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1459
     return-object v0
 .end method
 
-.method static synthetic access$002(Ljava/lang/Thread;)Ljava/lang/Thread;
+.method static synthetic access$202(Ljava/lang/Thread;)Ljava/lang/Thread;
     .registers 1
 
     sput-object p0, Lepp/ev/Ev;->waiter:Ljava/lang/Thread;
@@ -2154,10 +2294,18 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1459
     return-object p0
 .end method
 
-.method static synthetic access$100(Lepp/ev/Mod;Ljava/lang/Object;Lepp/ev/Car;)V
+.method static synthetic access$300(Lepp/ev/Mod;Ljava/lang/Object;Lepp/ev/Car;)V
     .registers 3
 
     invoke-static {p0, p1, p2}, Lepp/ev/Ev;->start(Lepp/ev/Mod;Ljava/lang/Object;Lepp/ev/Car;)V
+
+    return-void
+.end method
+
+.method static synthetic access$400(Ljava/lang/Thread;)V
+    .registers 1
+
+    invoke-static {p0}, Lepp/ev/Ev;->unlisten(Ljava/lang/Thread;)V
 
     return-void
 .end method
@@ -2449,25 +2597,27 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1459
     invoke-virtual {v1}, Ljava/lang/Thread;->interrupt()V
 
     :cond_f
-    :try_start_f
+    invoke-static {v2}, Lepp/ev/Ev;->unlisten(Ljava/lang/Thread;)V
+
+    :try_start_12
     const-string v1, "service destroyed"
 
     invoke-static {v1}, Lepp/ev/Ev;->rgStop(Ljava/lang/String;)V
 
     invoke-static {}, Lorg/egmp/carplay/ev/app/AppProvider;->stop()V
-    :try_end_17
-    .catchall {:try_start_f .. :try_end_17} :catchall_18
+    :try_end_1a
+    .catchall {:try_start_12 .. :try_end_1a} :catchall_1b
 
-    goto :goto_1e
+    goto :goto_21
 
-    :catchall_18
+    :catchall_1b
     move-exception v1
 
     const-string v2, "stop"
 
     invoke-virtual {v0, v2, v1}, Lepp/ev/Mod;->error(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    :goto_1e
+    :goto_21
     return-void
 .end method
 
@@ -2782,6 +2932,106 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1459
     goto :goto_8
 
     :cond_67
+    return-void
+.end method
+
+.method private static listen(Lepp/ev/Mod;Ljava/lang/Object;Ljava/lang/Thread;)V
+    .registers 7
+
+    instance-of v0, p1, Landroid/content/Context;
+
+    if-eqz v0, :cond_3f
+
+    sget-object v0, Lepp/ev/Ev;->waiter:Ljava/lang/Thread;
+
+    if-eq v0, p2, :cond_9
+
+    goto :goto_3f
+
+    :cond_9
+    new-instance v0, Lepp/ev/Ev$2;
+
+    invoke-direct {v0, p2}, Lepp/ev/Ev$2;-><init>(Ljava/lang/Thread;)V
+
+    :try_start_e
+    move-object v1, p1
+
+    check-cast v1, Landroid/content/Context;
+
+    new-instance v2, Landroid/content/IntentFilter;
+
+    const-string v3, "com.hkmc.intent.action.ACTION_ACC_STATUS_CHANGED"
+
+    invoke-direct {v2, v3}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1, v0, v2}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;
+
+    const-class v1, Lepp/ev/Ev;
+
+    monitor-enter v1
+    :try_end_1e
+    .catchall {:try_start_e .. :try_end_1e} :catchall_39
+
+    :try_start_1e
+    sget-object v2, Lepp/ev/Ev;->waiter:Ljava/lang/Thread;
+
+    if-ne v2, p2, :cond_24
+
+    const/4 v2, 0x1
+
+    goto :goto_25
+
+    :cond_24
+    const/4 v2, 0x0
+
+    :goto_25
+    if-eqz v2, :cond_2d
+
+    sput-object p1, Lepp/ev/Ev;->powerService:Ljava/lang/Object;
+
+    sput-object v0, Lepp/ev/Ev;->power:Landroid/content/BroadcastReceiver;
+
+    sput-object p2, Lepp/ev/Ev;->powerWait:Ljava/lang/Thread;
+
+    :cond_2d
+    monitor-exit v1
+    :try_end_2e
+    .catchall {:try_start_1e .. :try_end_2e} :catchall_36
+
+    if-nez v2, :cond_3f
+
+    :try_start_30
+    check-cast p1, Landroid/content/Context;
+
+    invoke-virtual {p1, v0}, Landroid/content/Context;->unregisterReceiver(Landroid/content/BroadcastReceiver;)V
+    :try_end_35
+    .catchall {:try_start_30 .. :try_end_35} :catchall_3f
+
+    goto :goto_3f
+
+    :catchall_36
+    move-exception p1
+
+    :try_start_37
+    monitor-exit v1
+    :try_end_38
+    .catchall {:try_start_37 .. :try_end_38} :catchall_36
+
+    :try_start_38
+    throw p1
+    :try_end_39
+    .catchall {:try_start_38 .. :try_end_39} :catchall_39
+
+    :catchall_39
+    move-exception p1
+
+    const-string p2, "ignition listener"
+
+    invoke-virtual {p0, p2, p1}, Lepp/ev/Mod;->error(Ljava/lang/String;Ljava/lang/Throwable;)V
+
+    :catchall_3f
+    :cond_3f
+    :goto_3f
     return-void
 .end method
 
@@ -3498,6 +3748,65 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1459
     return-object v1
 .end method
 
+.method private static unlisten(Ljava/lang/Thread;)V
+    .registers 4
+
+    const-class v0, Lepp/ev/Ev;
+
+    monitor-enter v0
+
+    if-eqz p0, :cond_b
+
+    :try_start_5
+    sget-object v1, Lepp/ev/Ev;->powerWait:Ljava/lang/Thread;
+
+    if-eq v1, p0, :cond_b
+
+    monitor-exit v0
+
+    return-void
+
+    :cond_b
+    const/4 p0, 0x0
+
+    sput-object p0, Lepp/ev/Ev;->powerWait:Ljava/lang/Thread;
+
+    sget-object v1, Lepp/ev/Ev;->power:Landroid/content/BroadcastReceiver;
+
+    sget-object v2, Lepp/ev/Ev;->powerService:Ljava/lang/Object;
+
+    sput-object p0, Lepp/ev/Ev;->power:Landroid/content/BroadcastReceiver;
+
+    sput-object p0, Lepp/ev/Ev;->powerService:Ljava/lang/Object;
+
+    monitor-exit v0
+    :try_end_17
+    .catchall {:try_start_5 .. :try_end_17} :catchall_1f
+
+    if-eqz v1, :cond_1e
+
+    :try_start_19
+    check-cast v2, Landroid/content/Context;
+
+    invoke-virtual {v2, v1}, Landroid/content/Context;->unregisterReceiver(Landroid/content/BroadcastReceiver;)V
+    :try_end_1e
+    .catchall {:try_start_19 .. :try_end_1e} :catchall_1e
+
+    :catchall_1e
+    :cond_1e
+    return-void
+
+    :catchall_1f
+    move-exception p0
+
+    :try_start_20
+    monitor-exit v0
+    :try_end_21
+    .catchall {:try_start_20 .. :try_end_21} :catchall_1f
+
+    throw p0
+.end method
+
 .method private static waitForCar(Lepp/ev/Mod;Ljava/lang/Object;)V
     .registers 4
 
@@ -3509,7 +3818,7 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1459
 
     const-string v1, "CarPlayEVCar"
 
-    invoke-direct {v0, v1, p1, p0}, Lepp/ev/Ev$1;-><init>(Ljava/lang/String;Ljava/lang/Object;Lepp/ev/Mod;)V
+    invoke-direct {v0, v1, p0, p1}, Lepp/ev/Ev$1;-><init>(Ljava/lang/String;Lepp/ev/Mod;Ljava/lang/Object;)V
 
     sput-object v0, Lepp/ev/Ev;->waiter:Ljava/lang/Thread;
 
@@ -14132,9 +14441,13 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
     goto :goto_204
 .end method
 
+R Landroid/content/BroadcastReceiver; <init>()V
 R Landroid/content/Context; getApplicationContext()Landroid/content/Context;
 R Landroid/content/Context; getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+R Landroid/content/Context; registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;
+R Landroid/content/Context; unregisterReceiver(Landroid/content/BroadcastReceiver;)V
 R Landroid/content/Intent; <init>()V
+R Landroid/content/IntentFilter; <init>(Ljava/lang/String;)V
 R Landroid/os/Handler; <init>(Landroid/os/Looper;)V
 R Landroid/os/Handler; post(Ljava/lang/Runnable;)Z
 R Landroid/os/Looper; getMainLooper()Landroid/os/Looper;
@@ -14177,15 +14490,21 @@ R Lepp/ev/Ev$1$1; <init>(Lepp/ev/Ev$1;Ljava/lang/Thread;Lepp/ev/Car;)V
 R Lepp/ev/Ev$1$1; this$0:Lepp/ev/Ev$1;
 R Lepp/ev/Ev$1$1; val$got:Lepp/ev/Car;
 R Lepp/ev/Ev$1$1; val$self:Ljava/lang/Thread;
-R Lepp/ev/Ev$1; <init>(Ljava/lang/String;Ljava/lang/Object;Lepp/ev/Mod;)V
+R Lepp/ev/Ev$1; <init>(Ljava/lang/String;Lepp/ev/Mod;Ljava/lang/Object;)V
 R Lepp/ev/Ev$1; run()V
 R Lepp/ev/Ev$1; val$m:Lepp/ev/Mod;
 R Lepp/ev/Ev$1; val$service:Ljava/lang/Object;
+R Lepp/ev/Ev$2; <init>(Ljava/lang/Thread;)V
+R Lepp/ev/Ev$2; val$t:Ljava/lang/Thread;
 R Lepp/ev/Ev; NONE:Ljava/lang/Object;
 R Lepp/ev/Ev; STARTED:Ljava/util/Map;
-R Lepp/ev/Ev; access$000()Ljava/lang/Thread;
-R Lepp/ev/Ev; access$002(Ljava/lang/Thread;)Ljava/lang/Thread;
-R Lepp/ev/Ev; access$100(Lepp/ev/Mod;Ljava/lang/Object;Lepp/ev/Car;)V
+R Lepp/ev/Ev; access$000(Lepp/ev/Mod;Ljava/lang/Object;Ljava/lang/Thread;)V
+R Lepp/ev/Ev; access$100()J
+R Lepp/ev/Ev; access$102(J)J
+R Lepp/ev/Ev; access$200()Ljava/lang/Thread;
+R Lepp/ev/Ev; access$202(Ljava/lang/Thread;)Ljava/lang/Thread;
+R Lepp/ev/Ev; access$300(Lepp/ev/Mod;Ljava/lang/Object;Lepp/ev/Car;)V
+R Lepp/ev/Ev; access$400(Ljava/lang/Thread;)V
 R Lepp/ev/Ev; armed:Z
 R Lepp/ev/Ev; boot(Landroid/content/Context;)V
 R Lepp/ev/Ev; booted:Z
@@ -14196,13 +14515,18 @@ R Lepp/ev/Ev; destroyed()V
 R Lepp/ev/Ev; enableGroups()V
 R Lepp/ev/Ev; evModel()Ljava/lang/String;
 R Lepp/ev/Ev; fail(Lepp/ev/Mod;Ljava/lang/Throwable;)V
+R Lepp/ev/Ev; fastUntil:J
 R Lepp/ev/Ev; groups()V
 R Lepp/ev/Ev; guidance:I
 R Lepp/ev/Ev; items(Landroid/os/Parcel;[JZ)V
+R Lepp/ev/Ev; listen(Lepp/ev/Mod;Ljava/lang/Object;Ljava/lang/Thread;)V
 R Lepp/ev/Ev; loaded:Z
 R Lepp/ev/Ev; meters:I
 R Lepp/ev/Ev; mod:Lepp/ev/Mod;
 R Lepp/ev/Ev; noti(IIILjava/lang/Object;)V
+R Lepp/ev/Ev; power:Landroid/content/BroadcastReceiver;
+R Lepp/ev/Ev; powerService:Ljava/lang/Object;
+R Lepp/ev/Ev; powerWait:Ljava/lang/Thread;
 R Lepp/ev/Ev; precondition:Lepp/ev/Precondition;
 R Lepp/ev/Ev; ready(Lepp/ev/Car;)Z
 R Lepp/ev/Ev; rgCount(IZZ)I
@@ -14213,6 +14537,7 @@ R Lepp/ev/Ev; rgStopped()V
 R Lepp/ev/Ev; seconds:I
 R Lepp/ev/Ev; start(Lepp/ev/Mod;Ljava/lang/Object;Lepp/ev/Car;)V
 R Lepp/ev/Ev; startable(Lepp/ev/Mod;Lepp/ev/Car;)Lepp/ev/Car;
+R Lepp/ev/Ev; unlisten(Ljava/lang/Thread;)V
 R Lepp/ev/Ev; waitForCar(Lepp/ev/Mod;Ljava/lang/Object;)V
 R Lepp/ev/Ev; waiter:Ljava/lang/Thread;
 R Lepp/ev/Mod; <init>(Landroid/content/Context;)V

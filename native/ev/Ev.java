@@ -78,9 +78,9 @@ public final class Ev {
 
     /**
      * The car to start with now, null to keep asking: the car once ready, or, without an engine type, electric if the head
-     * unit is an EV's and the BMS gave the battery's capacity (a 2022 EV6 USA answered engine type 0 for whole drives,
-     * 2026-12-09, with its capacity known). Car.model names only battery EVs, so that is the car a late engine type would
-     * give; starting at once lets the iPhone's identification, ~25 s after a boot, carry the EV routing.
+     * unit is an EV's and the BMS gave the battery's capacity (a 2022 EV6 USA, woken with the ignition off, answered
+     * engine type 0 with its capacity known, 2026-12-09). Car.model names only battery EVs, so that is the car a late
+     * engine type would give; starting at once lets the iPhone's identification, ~25 s after a boot, carry the EV routing.
      */
     static Car startable(Mod m, Car car) {
         if (ready(car)) return car;
@@ -109,53 +109,116 @@ public final class Ev {
     }
 
     private static volatile Thread waiter;
+    /** the head unit's power state changed (ACC_STATUS_CHANGED): the wait asks every second until then */
+    private static volatile long fastUntil;
+    private static volatile android.content.BroadcastReceiver power;   // the wait's listener, on the service waited for
+    private static volatile Object powerService;
+    private static volatile Thread powerWait;   // the wait it wakes
+    static final String ACC_STATUS_CHANGED = "com.hkmc.intent.action.ACTION_ACC_STATUS_CHANGED";
 
     /**
      * The car's HSCAN service and BMS can come up after Iap2ServerApp, or later still: asks every 2 s for 2 min, then every
-     * 15 s until startable gives a car, and starts on the main thread. Still no engine type after 2 min on a head unit
-     * that isn't an EV's: starts as read, and start turns EV routing off, as before.
+     * 15 s until startable gives a car, and starts on the main thread. The car gives its engine type only once the
+     * ignition is on (an EV6 woken with the ignition off answered 0 until then, 2026-12-09, and its ignition came on 6.5
+     * min after the wake), and the iPhone identifies ~10 s after that: a change of the head unit's power state makes the
+     * wait ask at once, then every second for 30 s. So the wait never gives up: a car that isn't an EV gives its engine
+     * type at ignition, and start then turns EV routing off.
      */
     private static void waitForCar(final Mod m, final Object service) {
         m.log("CarPlayEV waiting for the car's engine type and battery capacity");
-        Thread t = new Thread("CarPlayEVCar") {
+        final Thread t = new Thread("CarPlayEVCar") {
             @Override
             public void run() {
                 final Thread self = this;
-                Car car;
-                boolean said = false;
-                for (int i = 1; ; i++) {
-                    try {
-                        Thread.sleep(i <= 60 ? 2000 : 15000);
-                    } catch (InterruptedException e) {
-                        return;
+                listen(m, service, self);
+                try {
+                    Car car;
+                    boolean said = false;
+                    long slowAt = android.os.SystemClock.elapsedRealtime() + 120000;
+                    for (;;) {
+                        long now = android.os.SystemClock.elapsedRealtime();
+                        try {
+                            Thread.sleep(now < fastUntil ? 1000 : now < slowAt ? 2000 : 15000);
+                        } catch (InterruptedException e) {
+                            // destroyed (waiter is null), or the power state changed: ask now
+                        }
+                        if (waiter != self) return;   // the service ended (destroyed) or another wait took over
+                        car = Car.read(service);
+                        Car go = startable(m, car);
+                        if (go != null) {
+                            car = go;
+                            break;
+                        }
+                        if (android.os.SystemClock.elapsedRealtime() < slowAt) continue;
+                        if (!said) {
+                            said = true;
+                            m.log("CarPlayEV still no " + (car.known() ? "battery capacity" : "engine type or battery capacity") + " from the car (" + car + "); asking every 15 s, and every second for 30 s after the power state changes");
+                        }
                     }
-                    if (waiter != self) return;   // the service ended (destroyed) or another wait took over
-                    car = Car.read(service);
-                    Car go = startable(m, car);
-                    if (go != null) {
-                        car = go;
-                        break;
-                    }
-                    if (i < 60) continue;
-                    if (!car.known() && evModel().length() == 0) break;   // not an EV's head unit: start says why it's off
-                    if (!said) {
-                        said = true;
-                        m.log("CarPlayEV still no " + (car.known() ? "battery capacity" : "engine type or battery capacity") + " from the car (" + car + "); asking every 15 s");
-                    }
+                    final Car got = car;
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (waiter != self) return;
+                            waiter = null;
+                            Ev.start(m, service, got);
+                        }
+                    });
+                } finally {
+                    unlisten(self);
                 }
-                final Car got = car;
-                new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (waiter != self) return;
-                        waiter = null;
-                        Ev.start(m, service, got);
-                    }
-                });
             }
         };
         waiter = t;
         t.start();
+    }
+
+    /** wakes the wait (t) when the head unit's power state changes; no listener if the service isn't a Context or registering fails (the wait then only polls) */
+    private static void listen(Mod m, Object service, final Thread t) {
+        if (!(service instanceof Context) || waiter != t) return;
+        android.content.BroadcastReceiver r = new android.content.BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, android.content.Intent i) {
+                fastUntil = android.os.SystemClock.elapsedRealtime() + 30000;
+                if (waiter == t) t.interrupt();
+            }
+        };
+        try {
+            ((Context) service).registerReceiver(r, new android.content.IntentFilter(ACC_STATUS_CHANGED));
+            boolean mine;
+            synchronized (Ev.class) {
+                mine = waiter == t;   // not destroyed, nor a later wait started, while registering
+                if (mine) {
+                    powerService = service;
+                    power = r;
+                    powerWait = t;
+                }
+            }
+            if (!mine) try {
+                ((Context) service).unregisterReceiver(r);
+            } catch (Throwable ignored) {   // the service is gone already
+            }
+        } catch (Throwable e) {
+            m.error("ignition listener", e);
+        }
+    }
+
+    /** drops the listener of wait t (any wait's if null): when the wait ends, and in destroyed, before the service is gone */
+    private static void unlisten(Thread t) {
+        android.content.BroadcastReceiver r;
+        Object s;
+        synchronized (Ev.class) {
+            if (t != null && powerWait != t) return;   // a later wait's listener
+            powerWait = null;
+            r = power;
+            s = powerService;
+            power = null;
+            powerService = null;
+        }
+        if (r != null) try {
+            ((Context) s).unregisterReceiver(r);
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void start(Mod m, Object service, Car car) {
@@ -188,6 +251,7 @@ public final class Ev {
         Thread w = waiter;
         waiter = null;
         if (w != null) w.interrupt();
+        unlisten(null);
         try {
             rgStop("service destroyed");
             AppProvider.stop();
