@@ -1871,7 +1871,7 @@ N Lepp/ev/Ev$1$1; epp/ev/Ev$1$1.smali 85
     return-void
 .end method
 
-N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 229
+N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 209
 .class Lepp/ev/Ev$1;
 .super Ljava/lang/Thread;
 .source "Ev.java"
@@ -1936,7 +1936,7 @@ N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 229
 
     move-result-wide v3
     :try_end_14
-    .catchall {:try_start_7 .. :try_end_14} :catchall_94
+    .catchall {:try_start_7 .. :try_end_14} :catchall_80
 
     :try_start_14
     # getter for: Lepp/ev/Ev;->fastUntil:J
@@ -1968,7 +1968,7 @@ N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 229
     invoke-static {v3, v4}, Ljava/lang/Thread;->sleep(J)V
     :try_end_2b
     .catch Ljava/lang/InterruptedException; {:try_start_14 .. :try_end_2b} :catch_2b
-    .catchall {:try_start_14 .. :try_end_2b} :catchall_94
+    .catchall {:try_start_14 .. :try_end_2b} :catchall_80
 
     :catch_2b
     :try_start_2b
@@ -1977,7 +1977,7 @@ N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 229
 
     move-result-object v3
     :try_end_2f
-    .catchall {:try_start_2b .. :try_end_2f} :catchall_94
+    .catchall {:try_start_2b .. :try_end_2f} :catchall_80
 
     if-eq v3, p0, :cond_35
 
@@ -2016,7 +2016,7 @@ N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 229
 
     invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
     :try_end_54
-    .catchall {:try_start_35 .. :try_end_54} :catchall_94
+    .catchall {:try_start_35 .. :try_end_54} :catchall_80
 
     # invokes: Lepp/ev/Ev;->unlisten(Ljava/lang/Thread;)V
     invoke-static {p0}, Lepp/ev/Ev;->access$400(Ljava/lang/Thread;)V
@@ -2044,27 +2044,7 @@ N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 229
 
     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v5, "CarPlayEV still no "
-
-    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v3}, Lepp/ev/Car;->known()Z
-
-    move-result v5
-
-    if-eqz v5, :cond_78
-
-    const-string v5, "battery capacity"
-
-    goto :goto_7a
-
-    :cond_78
-    const-string v5, "engine type or battery capacity"
-
-    :goto_7a
-    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    const-string v5, " from the car ("
+    const-string v5, "CarPlayEV still no battery capacity from the BMS ("
 
     invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -2079,26 +2059,26 @@ N Lepp/ev/Ev$1; epp/ev/Ev$1.smali 229
     move-result-object v3
 
     invoke-virtual {v2, v3}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
-    :try_end_91
-    .catchall {:try_start_58 .. :try_end_91} :catchall_94
+    :try_end_7e
+    .catchall {:try_start_58 .. :try_end_7e} :catchall_80
 
     const/4 v2, 0x1
 
-    goto/16 :goto_10
+    goto :goto_10
 
-    :catchall_94
+    :catchall_80
     move-exception v0
 
     # invokes: Lepp/ev/Ev;->unlisten(Ljava/lang/Thread;)V
     invoke-static {p0}, Lepp/ev/Ev;->access$400(Ljava/lang/Thread;)V
 
-    goto :goto_9a
+    goto :goto_86
 
-    :goto_99
+    :goto_85
     throw v0
 
-    :goto_9a
-    goto :goto_99
+    :goto_86
+    goto :goto_85
 .end method
 
 N Lepp/ev/Ev$2; epp/ev/Ev$2.smali 62
@@ -2164,7 +2144,7 @@ N Lepp/ev/Ev$2; epp/ev/Ev$2.smali 62
     return-void
 .end method
 
-N Lepp/ev/Ev; epp/ev/Ev.smali 1662
+N Lepp/ev/Ev; epp/ev/Ev.smali 1756
 .class public final Lepp/ev/Ev;
 .super Ljava/lang/Object;
 .source "Ev.java"
@@ -2174,6 +2154,8 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1662
 .field static final ACC_STATUS_CHANGED:Ljava/lang/String; = "com.hkmc.intent.action.ACTION_ACC_STATUS_CHANGED"
 
 .field private static final NONE:Ljava/lang/Object;
+
+.field static SAVED:Ljava/io/File; = null
 
 .field private static final STARTED:Ljava/util/Map;
     .annotation system Ldalvik/annotation/Signature;
@@ -2219,7 +2201,7 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1662
 
 # direct methods
 .method static constructor <clinit>()V
-    .registers 1
+    .registers 3
 
     new-instance v0, Ljava/util/WeakHashMap;
 
@@ -2242,6 +2224,16 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1662
     sput v0, Lepp/ev/Ev;->seconds:I
 
     sput v0, Lepp/ev/Ev;->rgSeen:I
+
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/data/nemesis/epp"
+
+    const-string v2, "state/ev-car"
+
+    invoke-direct {v0, v1, v2}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    sput-object v0, Lepp/ev/Ev;->SAVED:Ljava/io/File;
 
     return-void
 .end method
@@ -2672,65 +2664,6 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1662
 
     :cond_25
     return-void
-.end method
-
-.method static evModel()Ljava/lang/String;
-    .registers 6
-
-    const/4 v0, 0x3
-
-    new-array v1, v0, [Ljava/lang/String;
-
-    const-string v2, "ro.build.product"
-
-    const/4 v3, 0x0
-
-    aput-object v2, v1, v3
-
-    const/4 v2, 0x1
-
-    const-string v4, "ro.build.product2"
-
-    aput-object v4, v1, v2
-
-    const/4 v2, 0x2
-
-    const-string v4, "ro.build.product3"
-
-    aput-object v4, v1, v2
-
-    const/4 v2, 0x0
-
-    :goto_13
-    if-ge v2, v0, :cond_29
-
-    aget-object v4, v1, v2
-
-    invoke-static {v4, v3}, Lepp/ev/Car;->field(Ljava/lang/String;I)Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-static {v4}, Lepp/ev/Car;->model(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-virtual {v4}, Ljava/lang/String;->length()I
-
-    move-result v5
-
-    if-lez v5, :cond_26
-
-    return-object v4
-
-    :cond_26
-    add-int/lit8 v2, v2, 0x1
-
-    goto :goto_13
-
-    :cond_29
-    const-string v0, ""
-
-    return-object v0
 .end method
 
 .method private static fail(Lepp/ev/Mod;Ljava/lang/Throwable;)V
@@ -3332,37 +3265,6 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1662
     return-object v0
 .end method
 
-.method static ready(Lepp/ev/Car;)Z
-    .registers 2
-
-    invoke-virtual {p0}, Lepp/ev/Car;->known()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_12
-
-    invoke-virtual {p0}, Lepp/ev/Car;->plugs()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_10
-
-    iget p0, p0, Lepp/ev/Car;->capacityWh:I
-
-    if-lez p0, :cond_12
-
-    :cond_10
-    const/4 p0, 0x1
-
-    goto :goto_13
-
-    :cond_12
-    const/4 p0, 0x0
-
-    :goto_13
-    return p0
-.end method
-
 .method public static rgCount(IZZ)I
     .registers 4
 
@@ -3462,6 +3364,178 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1662
     invoke-static {v0}, Lepp/ev/Ev;->rgStop(Ljava/lang/String;)V
 
     return-void
+.end method
+
+.method static save(Lepp/ev/Mod;I)V
+    .registers 5
+
+    invoke-static {}, Lepp/ev/Ev;->saved()I
+
+    move-result v0
+
+    if-ne v0, p1, :cond_7
+
+    return-void
+
+    :cond_7
+    sget-object v0, Lepp/ev/Ev;->SAVED:Ljava/io/File;
+
+    invoke-virtual {v0}, Ljava/io/File;->getParentFile()Ljava/io/File;
+
+    move-result-object v0
+
+    new-instance v1, Ljava/io/File;
+
+    const-string v2, ".ev-car.tmp"
+
+    invoke-direct {v1, v0, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->isDirectory()Z
+
+    move-result v0
+
+    if-nez v0, :cond_1b
+
+    return-void
+
+    :cond_1b
+    :try_start_1b
+    new-instance v0, Ljava/io/FileOutputStream;
+
+    invoke-direct {v0, v1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+    :try_end_20
+    .catch Ljava/lang/Exception; {:try_start_1b .. :try_end_20} :catch_55
+
+    :try_start_20
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v2, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string p1, "\n"
+
+    invoke-virtual {v2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string v2, "UTF-8"
+
+    invoke-virtual {p1, v2}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
+
+    move-result-object p1
+
+    invoke-virtual {v0, p1}, Ljava/io/FileOutputStream;->write([B)V
+
+    invoke-virtual {v0}, Ljava/io/FileOutputStream;->getFD()Ljava/io/FileDescriptor;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/io/FileDescriptor;->sync()V
+    :try_end_41
+    .catchall {:try_start_20 .. :try_end_41} :catchall_50
+
+    :try_start_41
+    invoke-virtual {v0}, Ljava/io/FileOutputStream;->close()V
+
+    sget-object p1, Lepp/ev/Ev;->SAVED:Ljava/io/File;
+
+    invoke-virtual {v1, p1}, Ljava/io/File;->renameTo(Ljava/io/File;)Z
+
+    move-result p1
+
+    if-nez p1, :cond_5d
+
+    invoke-virtual {v1}, Ljava/io/File;->delete()Z
+
+    goto :goto_5d
+
+    :catchall_50
+    move-exception p1
+
+    invoke-virtual {v0}, Ljava/io/FileOutputStream;->close()V
+
+    throw p1
+    :try_end_55
+    .catch Ljava/lang/Exception; {:try_start_41 .. :try_end_55} :catch_55
+
+    :catch_55
+    move-exception p1
+
+    if-eqz p0, :cond_5d
+
+    const-string v0, "save the battery capacity"
+
+    invoke-virtual {p0, v0, p1}, Lepp/ev/Mod;->error(Ljava/lang/String;Ljava/lang/Throwable;)V
+
+    :cond_5d
+    :goto_5d
+    return-void
+.end method
+
+.method static saved()I
+    .registers 4
+
+    const/4 v0, -0x1
+
+    :try_start_1
+    new-instance v1, Ljava/io/BufferedReader;
+
+    new-instance v2, Ljava/io/FileReader;
+
+    sget-object v3, Lepp/ev/Ev;->SAVED:Ljava/io/File;
+
+    invoke-direct {v2, v3}, Ljava/io/FileReader;-><init>(Ljava/io/File;)V
+
+    invoke-direct {v1, v2}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
+    :try_end_d
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_d} :catch_2a
+
+    :try_start_d
+    invoke-virtual {v1}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+
+    move-result v2
+
+    invoke-static {v2}, Lepp/ev/Car;->wh(I)I
+
+    move-result v3
+    :try_end_1d
+    .catchall {:try_start_d .. :try_end_1d} :catchall_25
+
+    if-lez v3, :cond_20
+
+    goto :goto_21
+
+    :cond_20
+    const/4 v2, -0x1
+
+    :goto_21
+    :try_start_21
+    invoke-virtual {v1}, Ljava/io/BufferedReader;->close()V
+
+    return v2
+
+    :catchall_25
+    move-exception v2
+
+    invoke-virtual {v1}, Ljava/io/BufferedReader;->close()V
+
+    throw v2
+    :try_end_2a
+    .catch Ljava/lang/Exception; {:try_start_21 .. :try_end_2a} :catch_2a
+
+    :catch_2a
+    return v0
 .end method
 
 .method private static start(Lepp/ev/Mod;Ljava/lang/Object;Lepp/ev/Car;)V
@@ -3660,56 +3734,43 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1662
 .end method
 
 .method static startable(Lepp/ev/Mod;Lepp/ev/Car;)Lepp/ev/Car;
-    .registers 5
+    .registers 6
 
-    invoke-static {p1}, Lepp/ev/Ev;->ready(Lepp/ev/Car;)Z
+    iget v0, p1, Lepp/ev/Car;->capacityRaw:I
+
+    iget v1, p1, Lepp/ev/Car;->capacityWh:I
+
+    if-lez v1, :cond_a
+
+    invoke-static {p0, v0}, Lepp/ev/Ev;->save(Lepp/ev/Mod;I)V
+
+    goto :goto_2c
+
+    :cond_a
+    invoke-static {}, Lepp/ev/Ev;->saved()I
 
     move-result v0
 
-    if-eqz v0, :cond_7
+    if-gez v0, :cond_12
 
-    return-object p1
+    const/4 p0, 0x0
 
-    :cond_7
-    invoke-virtual {p1}, Lepp/ev/Car;->known()Z
+    return-object p0
 
-    move-result v0
-
-    const/4 v1, 0x0
-
-    if-nez v0, :cond_4b
-
-    iget v0, p1, Lepp/ev/Car;->capacityWh:I
-
-    if-gtz v0, :cond_13
-
-    goto :goto_4b
-
-    :cond_13
-    invoke-static {}, Lepp/ev/Ev;->evModel()Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Ljava/lang/String;->length()I
-
-    move-result v2
-
-    if-nez v2, :cond_1e
-
-    return-object v1
-
-    :cond_1e
-    if-eqz p0, :cond_36
+    :cond_12
+    if-eqz p0, :cond_2c
 
     new-instance v1, Ljava/lang/StringBuilder;
 
-    const-string v2, "CarPlayEV no engine type from the car; the head unit is a "
+    const-string v2, "CarPlayEV no battery capacity from the BMS yet; using the one it gave last ("
 
     invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    sget-object v2, Lepp/ev/Ev;->SAVED:Ljava/io/File;
 
-    const-string v2, "\'s: taken as electric"
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    const-string v2, ")"
 
     invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -3719,33 +3780,46 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1662
 
     invoke-virtual {p0, v1}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
 
-    :cond_36
+    :cond_2c
+    :goto_2c
+    const/4 v1, 0x7
+
+    if-eqz p0, :cond_4b
+
+    iget v2, p1, Lepp/ev/Car;->engine:I
+
+    if-eq v2, v1, :cond_4b
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    const-string v3, "CarPlayEV the car says engine type "
+
+    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    iget v3, p1, Lepp/ev/Car;->engine:I
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string v3, "; taken as electric"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {p0, v2}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
+
+    :cond_4b
     new-instance p0, Lepp/ev/Car;
 
-    iget-object v1, p1, Lepp/ev/Car;->name:Ljava/lang/String;
-
-    invoke-virtual {v1}, Ljava/lang/String;->length()I
-
-    move-result v1
-
-    if-lez v1, :cond_42
-
-    iget-object v0, p1, Lepp/ev/Car;->name:Ljava/lang/String;
-
-    :cond_42
-    iget v1, p1, Lepp/ev/Car;->capacityRaw:I
+    iget-object v2, p1, Lepp/ev/Car;->name:Ljava/lang/String;
 
     iget-object p1, p1, Lepp/ev/Car;->market:Ljava/lang/String;
 
-    const/4 v2, 0x7
-
-    invoke-direct {p0, v2, v0, v1, p1}, Lepp/ev/Car;-><init>(ILjava/lang/String;ILjava/lang/String;)V
+    invoke-direct {p0, v1, v2, v0, p1}, Lepp/ev/Car;-><init>(ILjava/lang/String;ILjava/lang/String;)V
 
     return-object p0
-
-    :cond_4b
-    :goto_4b
-    return-object v1
 .end method
 
 .method private static unlisten(Ljava/lang/Thread;)V
@@ -3810,7 +3884,7 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1662
 .method private static waitForCar(Lepp/ev/Mod;Ljava/lang/Object;)V
     .registers 4
 
-    const-string v0, "CarPlayEV waiting for the car\'s engine type and battery capacity"
+    const-string v0, "CarPlayEV waiting for the battery\'s capacity from the BMS"
 
     invoke-virtual {p0, v0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
 
@@ -14497,6 +14571,7 @@ R Lepp/ev/Ev$1; val$service:Ljava/lang/Object;
 R Lepp/ev/Ev$2; <init>(Ljava/lang/Thread;)V
 R Lepp/ev/Ev$2; val$t:Ljava/lang/Thread;
 R Lepp/ev/Ev; NONE:Ljava/lang/Object;
+R Lepp/ev/Ev; SAVED:Ljava/io/File;
 R Lepp/ev/Ev; STARTED:Ljava/util/Map;
 R Lepp/ev/Ev; access$000(Lepp/ev/Mod;Ljava/lang/Object;Ljava/lang/Thread;)V
 R Lepp/ev/Ev; access$100()J
@@ -14513,7 +14588,6 @@ R Lepp/ev/Ev; clearNext()V
 R Lepp/ev/Ev; created(Ljava/lang/Object;)V
 R Lepp/ev/Ev; destroyed()V
 R Lepp/ev/Ev; enableGroups()V
-R Lepp/ev/Ev; evModel()Ljava/lang/String;
 R Lepp/ev/Ev; fail(Lepp/ev/Mod;Ljava/lang/Throwable;)V
 R Lepp/ev/Ev; fastUntil:J
 R Lepp/ev/Ev; groups()V
@@ -14528,12 +14602,13 @@ R Lepp/ev/Ev; power:Landroid/content/BroadcastReceiver;
 R Lepp/ev/Ev; powerService:Ljava/lang/Object;
 R Lepp/ev/Ev; powerWait:Ljava/lang/Thread;
 R Lepp/ev/Ev; precondition:Lepp/ev/Precondition;
-R Lepp/ev/Ev; ready(Lepp/ev/Car;)Z
 R Lepp/ev/Ev; rgCount(IZZ)I
 R Lepp/ev/Ev; rgParams(Landroid/os/Parcel;)V
 R Lepp/ev/Ev; rgSeen:I
 R Lepp/ev/Ev; rgStop(Ljava/lang/String;)V
 R Lepp/ev/Ev; rgStopped()V
+R Lepp/ev/Ev; save(Lepp/ev/Mod;I)V
+R Lepp/ev/Ev; saved()I
 R Lepp/ev/Ev; seconds:I
 R Lepp/ev/Ev; start(Lepp/ev/Mod;Ljava/lang/Object;Lepp/ev/Car;)V
 R Lepp/ev/Ev; startable(Lepp/ev/Mod;Lepp/ev/Car;)Lepp/ev/Car;
@@ -14625,6 +14700,7 @@ R Ljava/io/File; <init>(Ljava/lang/String;Ljava/lang/String;)V
 R Ljava/io/File; canRead()Z
 R Ljava/io/File; delete()Z
 R Ljava/io/File; exists()Z
+R Ljava/io/File; getParentFile()Ljava/io/File;
 R Ljava/io/File; getPath()Ljava/lang/String;
 R Ljava/io/File; isDirectory()Z
 R Ljava/io/File; isFile()Z
@@ -14636,6 +14712,7 @@ R Ljava/io/FileOutputStream; <init>(Ljava/io/File;)V
 R Ljava/io/FileOutputStream; close()V
 R Ljava/io/FileOutputStream; getFD()Ljava/io/FileDescriptor;
 R Ljava/io/FileOutputStream; write([B)V
+R Ljava/io/FileReader; <init>(Ljava/io/File;)V
 R Ljava/io/FileReader; <init>(Ljava/lang/String;)V
 R Ljava/io/IOException; <init>(Ljava/lang/String;)V
 R Ljava/io/InputStream; close()V

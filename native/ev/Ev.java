@@ -3,6 +3,10 @@ package epp.ev;
 import android.content.Context;
 import android.os.Parcel;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -70,42 +74,64 @@ public final class Ev {
         synchronized (STARTED) { // before AppProvider.start, which calls onBind itself
             if (STARTED.put(service, Boolean.TRUE) != null) return;
         }
-        // Car.read, not Car.get: get keeps the first answer with an engine type, even one without the battery's capacity
         Car car = startable(m, Car.read(service));
         if (car != null) start(m, service, car);
         else waitForCar(m, service);
     }
 
     /**
-     * The car to start with now, null to keep asking: the car once ready, or, without an engine type, electric if the head
-     * unit is an EV's and the BMS gave the battery's capacity (a 2022 EV6 USA, woken with the ignition off, answered
-     * engine type 0 with its capacity known, 2026-12-09). Car.model names only battery EVs, so that is the car a late
-     * engine type would give; starting at once lets the iPhone's identification, ~25 s after a boot, carry the EV routing.
+     * The car to start with, null to keep asking: always electric (this is an EV package, and the car's HSCAN engine type
+     * comes late: 0 with the ignition off on a 2022 EV6 USA, 2026-12-09, and 0 with it on, not yet ready to drive, on a
+     * 2023 Ioniq 6 USA, 2026-12-10), with the battery's capacity from the BMS, or, until the BMS gives it, the one it
+     * gave last (SAVED). Starting at once lets the iPhone's identification, ~25 s after a boot, carry the EV routing.
      */
     static Car startable(Mod m, Car car) {
-        if (ready(car)) return car;
-        if (car.known() || car.capacityWh <= 0) return null;
-        String ev = evModel();
-        if (ev.length() == 0) return null;
-        if (m != null) m.log("CarPlayEV no engine type from the car; the head unit is a " + ev + "'s: taken as electric");
-        return new Car(Car.ELECTRIC, car.name.length() > 0 ? car.name : ev, car.capacityRaw, car.market);
-    }
-
-    /** the car said what start needs: its engine type, and the battery's capacity if it plugs in */
-    static boolean ready(Car car) {
-        return car.known() && (!car.plugs() || car.capacityWh > 0);
-    }
-
-    /**
-     * The EV the head unit's build is for (Car.model of the model code in ro.build.product, product2 or product3), "" if
-     * not one. Car.model names only battery EVs.
-     */
-    static String evModel() {
-        for (String prop : new String[]{"ro.build.product", "ro.build.product2", "ro.build.product3"}) {
-            String name = Car.model(Car.field(prop, 0));
-            if (name.length() > 0) return name;
+        int raw = car.capacityRaw;
+        if (car.capacityWh > 0) save(m, raw);
+        else {
+            raw = saved();
+            if (raw < 0) return null;
+            if (m != null) m.log("CarPlayEV no battery capacity from the BMS yet; using the one it gave last (" + SAVED + ")");
         }
-        return "";
+        if (m != null && car.engine != Car.ELECTRIC) m.log("CarPlayEV the car says engine type " + car.engine + "; taken as electric");
+        return new Car(Car.ELECTRIC, car.name, raw, car.market);
+    }
+
+    /** state/ev-car: BMS_EvEnergyCapa as the BMS last gave it */
+    static File SAVED = new File(Mod.ROOT, "state/ev-car");
+
+    /** the saved BMS_EvEnergyCapa, -1 if none or not a capacity */
+    static int saved() {
+        try {
+            BufferedReader r = new BufferedReader(new FileReader(SAVED));
+            try {
+                int raw = Integer.parseInt(r.readLine().trim());
+                return Car.wh(raw) > 0 ? raw : -1;
+            } finally {
+                r.close();
+            }
+        } catch (Exception e) {
+            return -1;   // none saved yet
+        }
+    }
+
+    /** keeps the BMS's capacity for the next start, when it changed */
+    static void save(Mod m, int raw) {
+        if (saved() == raw) return;
+        File dir = SAVED.getParentFile(), tmp = new File(dir, ".ev-car.tmp");
+        if (!dir.isDirectory()) return;
+        try {
+            FileOutputStream o = new FileOutputStream(tmp);
+            try {
+                o.write((raw + "\n").getBytes("UTF-8"));
+                o.getFD().sync();
+            } finally {
+                o.close();
+            }
+            if (!tmp.renameTo(SAVED)) tmp.delete();
+        } catch (Exception e) {
+            if (m != null) m.error("save the battery capacity", e);
+        }
     }
 
     private static volatile Thread waiter;
@@ -117,15 +143,14 @@ public final class Ev {
     static final String ACC_STATUS_CHANGED = "com.hkmc.intent.action.ACTION_ACC_STATUS_CHANGED";
 
     /**
-     * The car's HSCAN service and BMS can come up after Iap2ServerApp, or later still: asks every 2 s for 2 min, then every
-     * 15 s until startable gives a car, and starts on the main thread. The car gives its engine type only once the
-     * ignition is on (an EV6 woken with the ignition off answered 0 until then, 2026-12-09, and its ignition came on 6.5
-     * min after the wake), and the iPhone identifies ~10 s after that: a change of the head unit's power state makes the
-     * wait ask at once, then every second for 30 s. So the wait never gives up: a car that isn't an EV gives its engine
-     * type at ignition, and start then turns EV routing off.
+     * With no battery capacity saved yet (the first start), the BMS can give it after Iap2ServerApp starts, or only once
+     * the ignition is on (an EV6 woken with the ignition off gave 0, 2026-12-09, and its ignition came on 6.5 min after
+     * the wake): asks every 2 s for 2 min, then every 15 s until startable gives a car, and starts on the main thread. The
+     * iPhone identifies ~10 s after the ignition: a change of the head unit's power state makes the wait ask at once, then
+     * every second for 30 s. The wait never gives up.
      */
     private static void waitForCar(final Mod m, final Object service) {
-        m.log("CarPlayEV waiting for the car's engine type and battery capacity");
+        m.log("CarPlayEV waiting for the battery's capacity from the BMS");
         final Thread t = new Thread("CarPlayEVCar") {
             @Override
             public void run() {
@@ -152,7 +177,7 @@ public final class Ev {
                         if (android.os.SystemClock.elapsedRealtime() < slowAt) continue;
                         if (!said) {
                             said = true;
-                            m.log("CarPlayEV still no " + (car.known() ? "battery capacity" : "engine type or battery capacity") + " from the car (" + car + "); asking every 15 s, and every second for 30 s after the power state changes");
+                            m.log("CarPlayEV still no battery capacity from the BMS (" + car + "); asking every 15 s, and every second for 30 s after the power state changes");
                         }
                     }
                     final Car got = car;
