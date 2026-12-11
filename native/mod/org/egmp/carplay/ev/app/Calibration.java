@@ -101,10 +101,7 @@ final class Calibration {
             double[] s=target();
             JSONObject j=new JSONObject();j.put("version",VERSION);j.put("table",table);j.put("km",km);j.put("wh",wh);
             j.put("pll",pll);j.put("plh",plh);j.put("phh",phh);j.put("ml",ml);j.put("mh",mh);j.put("scale_low",s[0]);j.put("scale_high",s[1]);
-            File tmp=new File(file.getPath()+".tmp");
-            FileOutputStream out=new FileOutputStream(tmp);
-            try{out.write(j.toString().getBytes("UTF-8"));out.getFD().sync();}finally{out.close();}
-            if(!tmp.renameTo(file))tmp.delete();
+            VehicleSource.writeAtomically(file,j.toString());
         } catch(Exception ignored){}
     }
 }

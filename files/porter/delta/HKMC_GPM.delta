@@ -14,7 +14,7 @@ M 20dbf7f0c6112947 0 1
 H 1 1 0 3 292c088b214bfd01 1
 invoke-static/range {p0 .. p0}, Lepp/ev/Aa;->stopped(Ljava/lang/Object;)V
 E
-N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 462
+N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 482
 .class final Lepp/ev/Aa$Sender;
 .super Ljava/lang/Thread;
 .source "Aa.java"
@@ -150,65 +150,67 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 462
 .method public run()V
     .registers 16
 
-    const-string v0, "Android Auto: consumption scale at 110 km/h "
+    const-string v0, "Android Auto: DC charging curve: "
 
-    const-string v1, "Android Auto: no energy model ("
+    const-string v1, "Android Auto: consumption scale at 110 km/h "
 
-    const-string v2, "Android Auto: car "
+    const-string v2, "Android Auto: no energy model ("
 
-    :try_start_6
+    const-string v3, "Android Auto: car "
+
+    :try_start_8
     invoke-static {}, Lepp/ev/Aa;->app()Landroid/content/Context;
+
+    move-result-object v4
+
+    new-instance v5, Lepp/ev/Mod;
+
+    invoke-direct {v5, v4}, Lepp/ev/Mod;-><init>(Landroid/content/Context;)V
+
+    const-wide/16 v6, 0x2710
+
+    invoke-static {v6, v7}, Ljava/lang/Thread;->sleep(J)V
+
+    invoke-static {v4}, Lepp/ev/Car;->get(Ljava/lang/Object;)Lepp/ev/Car;
+
+    move-result-object v6
+
+    new-instance v7, Ljava/lang/StringBuilder;
+
+    invoke-direct {v7, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v7, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v3
 
-    new-instance v4, Lepp/ev/Mod;
+    invoke-virtual {v5, v3}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
 
-    invoke-direct {v4, v3}, Lepp/ev/Mod;-><init>(Landroid/content/Context;)V
+    invoke-static {v6}, Lepp/ev/Profile;->forCar(Lepp/ev/Car;)Ljava/lang/String;
 
-    const-wide/16 v5, 0x2710
+    move-result-object v3
 
-    invoke-static {v5, v6}, Ljava/lang/Thread;->sleep(J)V
-
-    invoke-static {v3}, Lepp/ev/Car;->get(Ljava/lang/Object;)Lepp/ev/Car;
-
-    move-result-object v5
-
-    new-instance v6, Ljava/lang/StringBuilder;
-
-    invoke-direct {v6, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    invoke-virtual {v6, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-virtual {v4, v2}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
-
-    invoke-static {v5}, Lepp/ev/Profile;->forCar(Lepp/ev/Car;)Ljava/lang/String;
-
-    move-result-object v2
-
-    if-nez v2, :cond_4d
+    if-nez v3, :cond_4f
 
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {v0, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    invoke-virtual {v5}, Lepp/ev/Car;->plugs()Z
+    invoke-virtual {v6}, Lepp/ev/Car;->plugs()Z
 
     move-result v1
 
-    if-eqz v1, :cond_3b
+    if-eqz v1, :cond_3d
 
     const-string v1, "the car didn\'t give its battery\'s capacity"
 
-    goto :goto_3d
+    goto :goto_3f
 
-    :cond_3b
+    :cond_3d
     const-string v1, "not an EV or plug-in hybrid"
 
-    :goto_3d
+    :goto_3f
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v1, ")"
@@ -219,69 +221,87 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 462
 
     move-result-object v0
 
-    invoke-virtual {v4, v0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
+    invoke-virtual {v5, v0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
 
     return-void
 
-    :cond_4d
-    new-instance v1, Lorg/egmp/carplay/ev/app/VehicleSource;
+    :cond_4f
+    new-instance v2, Lorg/egmp/carplay/ev/app/VehicleSource;
 
-    invoke-direct {v1, v3, v2}, Lorg/egmp/carplay/ev/app/VehicleSource;-><init>(Ljava/lang/Object;Ljava/lang/String;)V
+    invoke-direct {v2, v4, v3}, Lorg/egmp/carplay/ev/app/VehicleSource;-><init>(Ljava/lang/Object;Ljava/lang/String;)V
 
-    new-instance v2, Ljava/lang/StringBuilder;
+    new-instance v3, Ljava/lang/StringBuilder;
 
-    invoke-direct {v2, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {v3, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    iget-wide v5, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->roadScale:D
+    iget-wide v6, v2, Lorg/egmp/carplay/ev/app/VehicleSource;->roadScale:D
 
-    invoke-virtual {v2, v5, v6}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v6, v7}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
 
-    iget-wide v5, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->roadScale:D
+    iget-wide v6, v2, Lorg/egmp/carplay/ev/app/VehicleSource;->roadScale:D
 
-    const-wide/high16 v7, 0x3ff0000000000000L    # 1.0
+    const-wide/high16 v8, 0x3ff0000000000000L    # 1.0
 
-    cmpl-double v0, v5, v7
+    cmpl-double v1, v6, v8
 
-    if-nez v0, :cond_67
+    if-nez v1, :cond_69
 
-    const-string v0, " (the model\'s table; learning)"
+    const-string v1, " (the model\'s table; learning)"
 
-    goto :goto_69
+    goto :goto_6b
 
-    :cond_67
-    const-string v0, " (learned from driving)"
+    :cond_69
+    const-string v1, " (learned from driving)"
 
-    :goto_69
-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    :goto_6b
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v5, v1}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    iget v0, v2, Lorg/egmp/carplay/ev/app/VehicleSource;->learnedChargeBands:I
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string v0, " of 20 bands learned from charging, the rest the profile\'s"
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    invoke-virtual {v4, v0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
+    invoke-virtual {v5, v0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
 
     const/4 v0, 0x0
 
-    const-wide/16 v2, 0x0
+    const-wide/16 v3, 0x0
 
-    :goto_76
+    :goto_8e
     invoke-direct {p0}, Lepp/ev/Aa$Sender;->over()Z
 
-    move-result v5
-    :try_end_7a
-    .catch Ljava/lang/InterruptedException; {:try_start_6 .. :try_end_7a} :catch_12e
-    .catchall {:try_start_6 .. :try_end_7a} :catchall_126
+    move-result v1
+    :try_end_92
+    .catch Ljava/lang/InterruptedException; {:try_start_8 .. :try_end_92} :catch_146
+    .catchall {:try_start_8 .. :try_end_92} :catchall_13e
 
-    if-nez v5, :cond_12e
+    if-nez v1, :cond_146
 
-    :try_start_7c
-    invoke-virtual {v1}, Lorg/egmp/carplay/ev/app/VehicleSource;->poll()Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;
+    :try_start_94
+    invoke-virtual {v2}, Lorg/egmp/carplay/ev/app/VehicleSource;->poll()Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;
 
-    move-result-object v5
+    move-result-object v1
 
-    iget-object v6, v5, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->note:Ljava/lang/String;
+    iget-object v6, v1, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->note:Ljava/lang/String;
 
-    if-eqz v6, :cond_9a
+    if-eqz v6, :cond_b2
 
     new-instance v6, Ljava/lang/StringBuilder;
 
@@ -291,7 +311,7 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 462
 
     invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    iget-object v7, v5, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->note:Ljava/lang/String;
+    iget-object v7, v1, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->note:Ljava/lang/String;
 
     invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -299,10 +319,10 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 462
 
     move-result-object v6
 
-    invoke-virtual {v4, v6}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
+    invoke-virtual {v5, v6}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
 
-    :cond_9a
-    iget-object v6, v5, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
+    :cond_b2
+    iget-object v6, v1, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
 
     const/4 v7, 0x7
 
@@ -310,11 +330,11 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 462
 
     const/4 v7, 0x1
 
-    if-ne v6, v7, :cond_11c
+    if-ne v6, v7, :cond_134
 
-    iget-wide v8, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->roadWhPerM:D
+    iget-wide v8, v2, Lorg/egmp/carplay/ev/app/VehicleSource;->roadWhPerM:D
 
-    invoke-static {v5, v8, v9}, Lepp/ev/AaModel;->frame(Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;D)[B
+    invoke-static {v1, v8, v9}, Lepp/ev/AaModel;->frame(Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;D)[B
 
     move-result-object v6
 
@@ -330,140 +350,140 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 462
 
     move-result v10
 
-    if-eqz v10, :cond_bf
+    if-eqz v10, :cond_d7
 
-    sub-long v10, v8, v2
+    sub-long v10, v8, v3
 
     const-wide/32 v12, 0xea60
 
     cmp-long v14, v10, v12
 
-    if-ltz v14, :cond_11c
+    if-ltz v14, :cond_134
 
-    :cond_bf
+    :cond_d7
     invoke-direct {p0, v6}, Lepp/ev/Aa$Sender;->send([B)Z
 
     move-result v0
-    :try_end_c3
-    .catch Ljava/lang/Exception; {:try_start_7c .. :try_end_c3} :catch_112
-    .catch Ljava/lang/InterruptedException; {:try_start_7c .. :try_end_c3} :catch_12e
-    .catchall {:try_start_7c .. :try_end_c3} :catchall_126
+    :try_end_db
+    .catch Ljava/lang/Exception; {:try_start_94 .. :try_end_db} :catch_12a
+    .catch Ljava/lang/InterruptedException; {:try_start_94 .. :try_end_db} :catch_146
+    .catchall {:try_start_94 .. :try_end_db} :catchall_13e
 
-    if-nez v0, :cond_c6
+    if-nez v0, :cond_de
 
     return-void
 
-    :cond_c6
-    :try_start_c6
+    :cond_de
+    :try_start_de
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v2, "Android Auto: energy model sent, "
+    const-string v3, "Android Auto: energy model sent, "
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    array-length v2, v6
+    array-length v3, v6
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    const-string v2, " B, soc_e3="
+    const-string v3, " B, soc_e3="
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    iget-object v2, v5, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
+    iget-object v3, v1, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
 
-    const/4 v3, 0x3
+    const/4 v4, 0x3
 
-    aget v2, v2, v3
+    aget v3, v3, v4
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    const-string v2, " current_wh="
+    const-string v3, " current_wh="
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    iget-object v2, v5, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
+    iget-object v3, v1, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
 
-    const/4 v3, 0x2
+    const/4 v4, 0x2
 
-    aget v2, v2, v3
+    aget v3, v3, v4
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    const-string v2, " max_wh="
+    const-string v3, " max_wh="
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    iget-object v2, v5, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
+    iget-object v3, v1, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
 
-    aget v2, v2, v7
+    aget v3, v3, v7
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    const-string v2, " auxiliary_w="
+    const-string v3, " auxiliary_w="
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    iget-wide v2, v5, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->auxiliaryW:D
+    iget-wide v3, v1, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->auxiliaryW:D
 
-    invoke-virtual {v0, v2, v3}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3, v4}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    invoke-virtual {v4, v0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
-    :try_end_10b
-    .catch Ljava/lang/Exception; {:try_start_c6 .. :try_end_10b} :catch_10e
-    .catch Ljava/lang/InterruptedException; {:try_start_c6 .. :try_end_10b} :catch_12e
-    .catchall {:try_start_c6 .. :try_end_10b} :catchall_126
+    invoke-virtual {v5, v0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
+    :try_end_123
+    .catch Ljava/lang/Exception; {:try_start_de .. :try_end_123} :catch_126
+    .catch Ljava/lang/InterruptedException; {:try_start_de .. :try_end_123} :catch_146
+    .catchall {:try_start_de .. :try_end_123} :catchall_13e
 
     move-object v0, v6
 
-    move-wide v2, v8
+    move-wide v3, v8
 
-    goto :goto_11c
+    goto :goto_134
 
-    :catch_10e
-    move-exception v5
+    :catch_126
+    move-exception v1
 
     move-object v0, v6
 
-    move-wide v2, v8
+    move-wide v3, v8
 
-    goto :goto_113
+    goto :goto_12b
 
-    :catch_112
-    move-exception v5
+    :catch_12a
+    move-exception v1
 
-    :goto_113
-    :try_start_113
-    instance-of v6, v5, Ljava/lang/InterruptedException;
+    :goto_12b
+    :try_start_12b
+    instance-of v6, v1, Ljava/lang/InterruptedException;
 
-    if-nez v6, :cond_123
+    if-nez v6, :cond_13b
 
     const-string v6, "Android Auto: send (will retry)"
 
-    invoke-virtual {v4, v6, v5}, Lepp/ev/Mod;->error(Ljava/lang/String;Ljava/lang/Throwable;)V
+    invoke-virtual {v5, v6, v1}, Lepp/ev/Mod;->error(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    :cond_11c
-    :goto_11c
-    const-wide/16 v5, 0x1388
+    :cond_134
+    :goto_134
+    const-wide/16 v6, 0x1388
 
-    invoke-static {v5, v6}, Ljava/lang/Thread;->sleep(J)V
+    invoke-static {v6, v7}, Ljava/lang/Thread;->sleep(J)V
 
-    goto/16 :goto_76
+    goto/16 :goto_8e
 
-    :cond_123
-    check-cast v5, Ljava/lang/InterruptedException;
+    :cond_13b
+    check-cast v1, Ljava/lang/InterruptedException;
 
-    throw v5
-    :try_end_126
-    .catch Ljava/lang/InterruptedException; {:try_start_113 .. :try_end_126} :catch_12e
-    .catchall {:try_start_113 .. :try_end_126} :catchall_126
+    throw v1
+    :try_end_13e
+    .catch Ljava/lang/InterruptedException; {:try_start_12b .. :try_end_13e} :catch_146
+    .catchall {:try_start_12b .. :try_end_13e} :catchall_13e
 
-    :catchall_126
+    :catchall_13e
     move-exception v0
 
     const-string v1, "EPP"
@@ -472,8 +492,8 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 462
 
     invoke-static {v1, v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    :catch_12e
-    :cond_12e
+    :catch_146
+    :cond_146
     return-void
 .end method
 
@@ -7549,7 +7569,7 @@ N Lepp/ev/Profile; epp/ev/Profile.smali 451
     return-void
 .end method
 
-N Lorg/egmp/carplay/ev/app/Calibration; org/egmp/carplay/ev/app/Calibration.smali 1407
+N Lorg/egmp/carplay/ev/app/Calibration; org/egmp/carplay/ev/app/Calibration.smali 1335
 .class final Lorg/egmp/carplay/ev/app/Calibration;
 .super Ljava/lang/Object;
 .source "Calibration.java"
@@ -8091,98 +8111,26 @@ N Lorg/egmp/carplay/ev/app/Calibration; org/egmp/carplay/ev/app/Calibration.smal
     invoke-virtual {v1, v2, v3, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;D)Lorg/json/JSONObject;
 
     .line 104
-    new-instance v0, Ljava/io/File;
+    iget-object v0, p0, Lorg/egmp/carplay/ev/app/Calibration;->file:Ljava/io/File;
 
-    new-instance v2, Ljava/lang/StringBuilder;
-
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
-
-    iget-object v3, p0, Lorg/egmp/carplay/ev/app/Calibration;->file:Ljava/io/File;
-
-    invoke-virtual {v3}, Ljava/io/File;->getPath()Ljava/lang/String;
-
-    move-result-object v3
-
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    const-string v3, ".tmp"
-
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-direct {v0, v2}, Ljava/io/File;-><init>(Ljava/lang/String;)V
-
-    .line 105
-    new-instance v2, Ljava/io/FileOutputStream;
-
-    invoke-direct {v2, v0}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
-    :try_end_7f
-    .catch Ljava/lang/Exception; {:try_start_5 .. :try_end_7f} :catch_a7
-
-    .line 106
-    :try_start_7f
     invoke-virtual {v1}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
 
     move-result-object v1
 
-    const-string v3, "UTF-8"
+    invoke-static {v0, v1}, Lorg/egmp/carplay/ev/app/VehicleSource;->writeAtomically(Ljava/io/File;Ljava/lang/String;)V
+    :try_end_65
+    .catch Ljava/lang/Exception; {:try_start_5 .. :try_end_65} :catch_66
 
-    invoke-virtual {v1, v3}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
+    goto :goto_67
 
-    move-result-object v1
-
-    invoke-virtual {v2, v1}, Ljava/io/FileOutputStream;->write([B)V
-
-    invoke-virtual {v2}, Ljava/io/FileOutputStream;->getFD()Ljava/io/FileDescriptor;
-
-    move-result-object v1
-
-    invoke-virtual {v1}, Ljava/io/FileDescriptor;->sync()V
-    :try_end_93
-    .catchall {:try_start_7f .. :try_end_93} :catchall_a2
-
-    :try_start_93
-    invoke-virtual {v2}, Ljava/io/FileOutputStream;->close()V
-
-    .line 107
-    iget-object v1, p0, Lorg/egmp/carplay/ev/app/Calibration;->file:Ljava/io/File;
-
-    invoke-virtual {v0, v1}, Ljava/io/File;->renameTo(Ljava/io/File;)Z
-
-    move-result v1
-
-    if-nez v1, :cond_a8
-
-    invoke-virtual {v0}, Ljava/io/File;->delete()Z
-
-    goto :goto_a8
-
-    .line 106
-    :catchall_a2
+    .line 105
+    :catch_66
     move-exception v0
 
-    invoke-virtual {v2}, Ljava/io/FileOutputStream;->close()V
-
-    throw v0
-    :try_end_a7
-    .catch Ljava/lang/Exception; {:try_start_93 .. :try_end_a7} :catch_a7
-
-    .line 108
-    :catch_a7
-    move-exception v0
-
-    :cond_a8
-    :goto_a8
+    :goto_67
     nop
 
-    .line 109
+    .line 106
     return-void
 .end method
 
@@ -8957,6 +8905,1873 @@ N Lorg/egmp/carplay/ev/app/Calibration; org/egmp/carplay/ev/app/Calibration.smal
     return-object v2
 .end method
 
+N Lorg/egmp/carplay/ev/app/ChargeCurve; org/egmp/carplay/ev/app/ChargeCurve.smali 1866
+.class final Lorg/egmp/carplay/ev/app/ChargeCurve;
+.super Ljava/lang/Object;
+.source "ChargeCurve.java"
+
+
+# static fields
+.field static final BINS:I = 0x14
+
+.field static final CONFIRM:I = 0x2
+
+.field static final EDGES:I = 0x100
+
+.field static final GAP_NS:J = 0xdf8475800L
+
+.field static final JUMP_SOC:D = 0.5
+
+.field static final LIMITED:D = 0.85
+
+.field static final MIN_DC_W:D = 25000.0
+
+.field static final PLATEAU:D = 0.9
+
+.field static final POINTS:I = 0xb
+
+.field static final SAVE_NS:J = 0xdf8475800L
+
+.field static final SESSION_APART_MS:J = 0x927c0L
+
+.field static final STEP_NS:J = 0x37e11d600L
+
+.field static final VERSION:I = 0x1
+
+.field static final WINDOW_S:D = 90.0
+
+.field static final WINDOW_SOC:D = 1.0
+
+
+# instance fields
+.field private active:Z
+
+.field final bestW:[D
+
+.field private final capacityWh:D
+
+.field private final count:[I
+
+.field private final counted:[Z
+
+.field private dirty:Z
+
+.field private final edgeNs:[J
+
+.field private final edgeSoc:[D
+
+.field private final file:Ljava/io/File;
+
+.field private firstBand:I
+
+.field private lastBand:I
+
+.field final lastSession:[J
+
+.field private final maxW:D
+
+.field private final minW:D
+
+.field private n:I
+
+.field private prevNs:J
+
+.field private prevSoc:Ljava/lang/Double;
+
+.field profileE:[D
+
+.field profileW:[D
+
+.field private savedNs:J
+
+.field private sessionMs:J
+
+.field final sessions:[I
+
+.field private startOdo:Ljava/lang/Double;
+
+.field private final sumW:[D
+
+
+# direct methods
+.method constructor <init>(Ljava/io/File;DDD)V
+    .registers 11
+
+    .line 51
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 37
+    const/16 v0, 0x14
+
+    new-array v1, v0, [D
+
+    iput-object v1, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->bestW:[D
+
+    .line 38
+    new-array v1, v0, [I
+
+    iput-object v1, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sessions:[I
+
+    .line 39
+    new-array v1, v0, [J
+
+    iput-object v1, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->lastSession:[J
+
+    .line 41
+    const/16 v1, 0x100
+
+    new-array v2, v1, [J
+
+    iput-object v2, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->edgeNs:[J
+
+    .line 42
+    new-array v1, v1, [D
+
+    iput-object v1, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->edgeSoc:[D
+
+    new-array v1, v0, [D
+
+    iput-object v1, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sumW:[D
+
+    .line 43
+    new-array v1, v0, [I
+
+    iput-object v1, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->count:[I
+
+    .line 44
+    new-array v0, v0, [Z
+
+    iput-object v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->counted:[Z
+
+    .line 45
+    const/4 v0, -0x1
+
+    iput v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->firstBand:I
+
+    iput v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->lastBand:I
+
+    .line 47
+    const-wide/high16 v0, -0x4000000000000000L    # -2.0
+
+    iput-wide v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->savedNs:J
+
+    .line 51
+    iput-object p1, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->file:Ljava/io/File;
+
+    iput-wide p2, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->capacityWh:D
+
+    const-wide/high16 p1, 0x3ff4000000000000L    # 1.25
+
+    mul-double p4, p4, p1
+
+    const-wide p1, 0x40d86a0000000000L    # 25000.0
+
+    invoke-static {p1, p2, p4, p5}, Ljava/lang/Math;->max(DD)D
+
+    move-result-wide p1
+
+    iput-wide p1, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->minW:D
+
+    const-wide p1, 0x3ff3333333333333L    # 1.2
+
+    mul-double p6, p6, p1
+
+    iput-wide p6, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->maxW:D
+
+    return-void
+.end method
+
+.method static band(D)I
+    .registers 4
+
+    .line 172
+    const-wide/high16 v0, 0x4014000000000000L    # 5.0
+
+    div-double/2addr p0, v0
+
+    invoke-static {p0, p1}, Ljava/lang/Math;->floor(D)D
+
+    move-result-wide p0
+
+    double-to-int p0, p0
+
+    const/16 p1, 0x13
+
+    invoke-static {p1, p0}, Ljava/lang/Math;->min(II)I
+
+    move-result p0
+
+    const/4 p1, 0x0
+
+    invoke-static {p1, p0}, Ljava/lang/Math;->max(II)I
+
+    move-result p0
+
+    return p0
+.end method
+
+.method private flush(Z)Ljava/lang/String;
+    .registers 16
+
+    .line 138
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->dirty:Z
+
+    .line 139
+    invoke-direct {p0}, Lorg/egmp/carplay/ev/app/ChargeCurve;->read()V
+
+    .line 140
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    .line 141
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    :goto_d
+    const/16 v4, 0x14
+
+    if-ge v2, v4, :cond_b1
+
+    .line 142
+    iget-object v4, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->count:[I
+
+    aget v4, v4, v2
+
+    if-eqz v4, :cond_ad
+
+    iget v5, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->firstBand:I
+
+    if-le v2, v5, :cond_ad
+
+    iget v5, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->lastBand:I
+
+    if-ge v2, v5, :cond_ad
+
+    iget-object v5, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->counted:[Z
+
+    aget-boolean v5, v5, v2
+
+    if-eqz v5, :cond_29
+
+    if-nez p1, :cond_29
+
+    goto/16 :goto_ad
+
+    .line 143
+    :cond_29
+    iget-object v5, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sumW:[D
+
+    aget-wide v6, v5, v2
+
+    int-to-double v4, v4
+
+    invoke-static {v4, v5}, Ljava/lang/Double;->isNaN(D)Z
+
+    div-double/2addr v6, v4
+
+    .line 144
+    iget-object v4, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->bestW:[D
+
+    aget-wide v8, v4, v2
+
+    const/4 v5, 0x1
+
+    cmpl-double v10, v6, v8
+
+    if-lez v10, :cond_3f
+
+    aput-wide v6, v4, v2
+
+    const/4 v4, 0x1
+
+    goto :goto_40
+
+    :cond_3f
+    const/4 v4, 0x0
+
+    .line 146
+    :goto_40
+    invoke-virtual {p0, v2}, Lorg/egmp/carplay/ev/app/ChargeCurve;->held(I)Z
+
+    move-result v8
+
+    .line 147
+    iget-object v9, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->counted:[Z
+
+    aget-boolean v9, v9, v2
+
+    if-nez v9, :cond_6c
+
+    if-nez v8, :cond_6c
+
+    iget-wide v9, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sessionMs:J
+
+    iget-object v11, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->lastSession:[J
+
+    aget-wide v12, v11, v2
+
+    sub-long/2addr v9, v12
+
+    invoke-static {v9, v10}, Ljava/lang/Math;->abs(J)J
+
+    move-result-wide v9
+
+    const-wide/32 v11, 0x927c0
+
+    cmp-long v13, v9, v11
+
+    if-lez v13, :cond_6c
+
+    iget-object v4, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sessions:[I
+
+    aget v9, v4, v2
+
+    add-int/2addr v9, v5
+
+    aput v9, v4, v2
+
+    iget-object v4, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->lastSession:[J
+
+    iget-wide v9, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sessionMs:J
+
+    aput-wide v9, v4, v2
+
+    const/4 v4, 0x1
+
+    .line 148
+    :cond_6c
+    if-nez v8, :cond_72
+
+    iget-object v9, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->counted:[Z
+
+    aput-boolean v5, v9, v2
+
+    .line 149
+    :cond_72
+    if-eqz v4, :cond_ad
+
+    add-int/lit8 v3, v3, 0x1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->length()I
+
+    move-result v4
+
+    const-string v5, ""
+
+    if-lez v4, :cond_81
+
+    const-string v4, " "
+
+    goto :goto_82
+
+    :cond_81
+    move-object v4, v5
+
+    :goto_82
+    invoke-virtual {v1, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    mul-int/lit8 v9, v2, 0x5
+
+    invoke-virtual {v4, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    const-string v9, "%:"
+
+    invoke-virtual {v4, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    const-wide v9, 0x408f400000000000L    # 1000.0
+
+    div-double/2addr v6, v9
+
+    invoke-static {v6, v7}, Ljava/lang/Math;->round(D)J
+
+    move-result-wide v6
+
+    invoke-virtual {v4, v6, v7}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    const-string v6, "kW"
+
+    invoke-virtual {v4, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    if-eqz v8, :cond_aa
+
+    const-string v5, " (station)"
+
+    :cond_aa
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 141
+    :cond_ad
+    :goto_ad
+    add-int/lit8 v2, v2, 0x1
+
+    goto/16 :goto_d
+
+    .line 151
+    :cond_b1
+    if-nez v3, :cond_b5
+
+    const/4 p1, 0x0
+
+    return-object p1
+
+    .line 152
+    :cond_b5
+    invoke-direct {p0}, Lorg/egmp/carplay/ev/app/ChargeCurve;->save()V
+
+    .line 153
+    new-instance p1, Ljava/lang/StringBuilder;
+
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v0, "charging curve saved: "
+
+    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    const-string v0, "; bands confirmed "
+
+    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p0}, Lorg/egmp/carplay/ev/app/ChargeCurve;->learnedBands()I
+
+    move-result v0
+
+    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    const-string v0, " of "
+
+    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
+.method static interp([D[DD)D
+    .registers 12
+
+    .line 95
+    const/4 v0, 0x0
+
+    aget-wide v1, p0, v0
+
+    cmpg-double v3, p2, v1
+
+    if-gtz v3, :cond_a
+
+    aget-wide p0, p1, v0
+
+    return-wide p0
+
+    .line 96
+    :cond_a
+    const/4 v0, 0x1
+
+    const/4 v1, 0x1
+
+    :goto_c
+    array-length v2, p0
+
+    if-ge v1, v2, :cond_2f
+
+    aget-wide v2, p0, v1
+
+    cmpg-double v4, p2, v2
+
+    if-gtz v4, :cond_2c
+
+    add-int/lit8 v0, v1, -0x1
+
+    aget-wide v4, p0, v0
+
+    cmpl-double p0, v2, v4
+
+    if-nez p0, :cond_20
+
+    aget-wide p0, p1, v1
+
+    goto :goto_2b
+
+    :cond_20
+    aget-wide v6, p1, v0
+
+    aget-wide p0, p1, v1
+
+    sub-double/2addr p0, v6
+
+    sub-double/2addr p2, v4
+
+    mul-double p0, p0, p2
+
+    sub-double/2addr v2, v4
+
+    div-double/2addr p0, v2
+
+    add-double/2addr p0, v6
+
+    :goto_2b
+    return-wide p0
+
+    :cond_2c
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_c
+
+    .line 97
+    :cond_2f
+    array-length p0, p1
+
+    sub-int/2addr p0, v0
+
+    aget-wide p0, p1, p0
+
+    return-wide p0
+.end method
+
+.method static load(Ljava/io/File;DDD)Lorg/egmp/carplay/ev/app/ChargeCurve;
+    .registers 16
+
+    .line 53
+    new-instance v8, Lorg/egmp/carplay/ev/app/ChargeCurve;
+
+    move-object v0, v8
+
+    move-object v1, p0
+
+    move-wide v2, p1
+
+    move-wide v4, p3
+
+    move-wide v6, p5
+
+    invoke-direct/range {v0 .. v7}, Lorg/egmp/carplay/ev/app/ChargeCurve;-><init>(Ljava/io/File;DDD)V
+
+    invoke-direct {v8}, Lorg/egmp/carplay/ev/app/ChargeCurve;->read()V
+
+    return-object v8
+.end method
+
+.method private read()V
+    .registers 18
+
+    .line 58
+    move-object/from16 v1, p0
+
+    iget-object v0, v1, Lorg/egmp/carplay/ev/app/ChargeCurve;->file:Ljava/io/File;
+
+    if-eqz v0, :cond_d6
+
+    invoke-virtual {v0}, Ljava/io/File;->isFile()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_d6
+
+    .line 59
+    :try_start_c
+    new-instance v0, Lorg/json/JSONObject;
+
+    iget-object v2, v1, Lorg/egmp/carplay/ev/app/ChargeCurve;->file:Ljava/io/File;
+
+    invoke-virtual {v2}, Ljava/io/File;->getPath()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Lorg/egmp/carplay/ev/app/VehicleSource;->readFile(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-direct {v0, v2}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
+
+    .line 60
+    const-string v2, "version"
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v0, v2, v3}, Lorg/json/JSONObject;->optInt(Ljava/lang/String;I)I
+
+    move-result v2
+
+    const/4 v4, 0x1
+
+    if-eq v2, v4, :cond_26
+
+    return-void
+
+    .line 61
+    :cond_26
+    const-string v2, "capacity_wh"
+
+    invoke-virtual {v0, v2}, Lorg/json/JSONObject;->getDouble(Ljava/lang/String;)D
+
+    move-result-wide v4
+
+    iget-wide v6, v1, Lorg/egmp/carplay/ev/app/ChargeCurve;->capacityWh:D
+
+    sub-double/2addr v4, v6
+
+    invoke-static {v4, v5}, Ljava/lang/Math;->abs(D)D
+
+    move-result-wide v4
+
+    iget-wide v6, v1, Lorg/egmp/carplay/ev/app/ChargeCurve;->capacityWh:D
+
+    const-wide v8, 0x3fa999999999999aL    # 0.05
+
+    mul-double v6, v6, v8
+
+    cmpg-double v2, v4, v6
+
+    if-lez v2, :cond_41
+
+    return-void
+
+    .line 62
+    :cond_41
+    const-string v2, "best_w"
+
+    invoke-virtual {v0, v2}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+
+    move-result-object v2
+
+    const-string v4, "sessions"
+
+    invoke-virtual {v0, v4}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+
+    move-result-object v4
+
+    const-string v5, "last_session_ms"
+
+    invoke-virtual {v0, v5}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+
+    move-result-object v0
+
+    .line 63
+    invoke-virtual {v2}, Lorg/json/JSONArray;->length()I
+
+    move-result v5
+
+    const/16 v6, 0x14
+
+    if-ne v5, v6, :cond_d3
+
+    invoke-virtual {v4}, Lorg/json/JSONArray;->length()I
+
+    move-result v5
+
+    if-ne v5, v6, :cond_d3
+
+    invoke-virtual {v0}, Lorg/json/JSONArray;->length()I
+
+    move-result v5
+
+    if-eq v5, v6, :cond_68
+
+    goto :goto_d3
+
+    .line 64
+    :cond_68
+    new-array v5, v6, [D
+
+    new-array v7, v6, [I
+
+    new-array v8, v6, [J
+
+    .line 65
+    const/4 v9, 0x0
+
+    :goto_6f
+    if-ge v9, v6, :cond_b1
+
+    .line 66
+    invoke-virtual {v2, v9}, Lorg/json/JSONArray;->getDouble(I)D
+
+    move-result-wide v10
+
+    aput-wide v10, v5, v9
+
+    invoke-virtual {v4, v9}, Lorg/json/JSONArray;->getInt(I)I
+
+    move-result v10
+
+    aput v10, v7, v9
+
+    invoke-virtual {v0, v9}, Lorg/json/JSONArray;->getLong(I)J
+
+    move-result-wide v10
+
+    aput-wide v10, v8, v9
+
+    .line 67
+    aget-wide v10, v5, v9
+
+    const-wide/16 v12, 0x0
+
+    cmpl-double v14, v10, v12
+
+    if-eqz v14, :cond_9d
+
+    const-wide v14, 0x40d86a0000000000L    # 25000.0
+
+    cmpl-double v16, v10, v14
+
+    if-ltz v16, :cond_b0
+
+    const-wide v14, 0x412e848000000000L    # 1000000.0
+
+    cmpg-double v16, v10, v14
+
+    if-gtz v16, :cond_b0
+
+    :cond_9d
+    aget v14, v7, v9
+
+    if-ltz v14, :cond_b0
+
+    const v15, 0xf4240
+
+    if-gt v14, v15, :cond_b0
+
+    cmpl-double v15, v10, v12
+
+    if-nez v15, :cond_ad
+
+    if-eqz v14, :cond_ad
+
+    goto :goto_b0
+
+    .line 65
+    :cond_ad
+    add-int/lit8 v9, v9, 0x1
+
+    goto :goto_6f
+
+    .line 67
+    :cond_b0
+    :goto_b0
+    return-void
+
+    .line 69
+    :cond_b1
+    nop
+
+    :goto_b2
+    if-ge v3, v6, :cond_d5
+
+    .line 70
+    iget-object v0, v1, Lorg/egmp/carplay/ev/app/ChargeCurve;->bestW:[D
+
+    aget-wide v9, v0, v3
+
+    aget-wide v11, v5, v3
+
+    invoke-static {v9, v10, v11, v12}, Ljava/lang/Math;->max(DD)D
+
+    move-result-wide v9
+
+    aput-wide v9, v0, v3
+
+    .line 71
+    aget v0, v7, v3
+
+    iget-object v2, v1, Lorg/egmp/carplay/ev/app/ChargeCurve;->sessions:[I
+
+    aget v4, v2, v3
+
+    if-le v0, v4, :cond_d0
+
+    aput v0, v2, v3
+
+    iget-object v0, v1, Lorg/egmp/carplay/ev/app/ChargeCurve;->lastSession:[J
+
+    aget-wide v9, v8, v3
+
+    aput-wide v9, v0, v3
+    :try_end_d0
+    .catch Ljava/lang/Exception; {:try_start_c .. :try_end_d0} :catch_d4
+
+    .line 69
+    :cond_d0
+    add-int/lit8 v3, v3, 0x1
+
+    goto :goto_b2
+
+    .line 63
+    :cond_d3
+    :goto_d3
+    return-void
+
+    .line 73
+    :catch_d4
+    move-exception v0
+
+    :cond_d5
+    nop
+
+    .line 74
+    :cond_d6
+    return-void
+.end method
+
+.method private restart()Ljava/lang/String;
+    .registers 8
+
+    .line 165
+    const/4 v0, 0x0
+
+    const/4 v1, 0x0
+
+    const/4 v2, 0x0
+
+    :goto_3
+    const/16 v3, 0x14
+
+    const/4 v4, 0x1
+
+    if-ge v1, v3, :cond_12
+
+    iget-object v3, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->count:[I
+
+    aget v3, v3, v1
+
+    if-lez v3, :cond_f
+
+    const/4 v2, 0x1
+
+    :cond_f
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_3
+
+    .line 166
+    :cond_12
+    const/4 v1, 0x0
+
+    if-eqz v2, :cond_1a
+
+    invoke-direct {p0, v4}, Lorg/egmp/carplay/ev/app/ChargeCurve;->flush(Z)Ljava/lang/String;
+
+    move-result-object v2
+
+    goto :goto_1b
+
+    :cond_1a
+    move-object v2, v1
+
+    .line 167
+    :goto_1b
+    iput v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->n:I
+
+    const/4 v4, -0x1
+
+    iput v4, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->lastBand:I
+
+    iput v4, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->firstBand:I
+
+    iput-object v1, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->startOdo:Ljava/lang/Double;
+
+    iput-boolean v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->dirty:Z
+
+    iput-boolean v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->active:Z
+
+    .line 168
+    const/4 v1, 0x0
+
+    :goto_29
+    if-ge v1, v3, :cond_3c
+
+    iget-object v4, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sumW:[D
+
+    const-wide/16 v5, 0x0
+
+    aput-wide v5, v4, v1
+
+    iget-object v4, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->count:[I
+
+    aput v0, v4, v1
+
+    iget-object v4, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->counted:[Z
+
+    aput-boolean v0, v4, v1
+
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_29
+
+    .line 169
+    :cond_3c
+    return-object v2
+.end method
+
+.method private save()V
+    .registers 9
+
+    .line 174
+    iget-object v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->file:Ljava/io/File;
+
+    if-nez v0, :cond_5
+
+    return-void
+
+    .line 176
+    :cond_5
+    :try_start_5
+    new-instance v0, Lorg/json/JSONObject;
+
+    invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
+
+    const-string v1, "version"
+
+    const/4 v2, 0x1
+
+    invoke-virtual {v0, v1, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
+
+    const-string v1, "capacity_wh"
+
+    iget-wide v2, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->capacityWh:D
+
+    invoke-virtual {v0, v1, v2, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;D)Lorg/json/JSONObject;
+
+    .line 177
+    new-instance v1, Lorg/json/JSONArray;
+
+    invoke-direct {v1}, Lorg/json/JSONArray;-><init>()V
+
+    new-instance v2, Lorg/json/JSONArray;
+
+    invoke-direct {v2}, Lorg/json/JSONArray;-><init>()V
+
+    new-instance v3, Lorg/json/JSONArray;
+
+    invoke-direct {v3}, Lorg/json/JSONArray;-><init>()V
+
+    .line 178
+    const/4 v4, 0x0
+
+    :goto_27
+    const/16 v5, 0x14
+
+    if-ge v4, v5, :cond_47
+
+    iget-object v5, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->bestW:[D
+
+    aget-wide v6, v5, v4
+
+    invoke-static {v6, v7}, Ljava/lang/Math;->round(D)J
+
+    move-result-wide v5
+
+    invoke-virtual {v1, v5, v6}, Lorg/json/JSONArray;->put(J)Lorg/json/JSONArray;
+
+    iget-object v5, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sessions:[I
+
+    aget v5, v5, v4
+
+    invoke-virtual {v2, v5}, Lorg/json/JSONArray;->put(I)Lorg/json/JSONArray;
+
+    iget-object v5, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->lastSession:[J
+
+    aget-wide v6, v5, v4
+
+    invoke-virtual {v3, v6, v7}, Lorg/json/JSONArray;->put(J)Lorg/json/JSONArray;
+
+    add-int/lit8 v4, v4, 0x1
+
+    goto :goto_27
+
+    .line 179
+    :cond_47
+    const-string v4, "best_w"
+
+    invoke-virtual {v0, v4, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    const-string v1, "sessions"
+
+    invoke-virtual {v0, v1, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    const-string v1, "last_session_ms"
+
+    invoke-virtual {v0, v1, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    .line 180
+    iget-object v1, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->file:Ljava/io/File;
+
+    invoke-virtual {v0}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v1, v0}, Lorg/egmp/carplay/ev/app/VehicleSource;->writeAtomically(Ljava/io/File;Ljava/lang/String;)V
+    :try_end_5f
+    .catch Ljava/lang/Exception; {:try_start_5 .. :try_end_5f} :catch_60
+
+    goto :goto_61
+
+    .line 181
+    :catch_60
+    move-exception v0
+
+    :goto_61
+    nop
+
+    .line 182
+    return-void
+.end method
+
+
+# virtual methods
+.method confirmed(I)Z
+    .registers 7
+
+    .line 75
+    iget-object v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sessions:[I
+
+    aget v0, v0, p1
+
+    const/4 v1, 0x2
+
+    if-lt v0, v1, :cond_13
+
+    iget-object v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->bestW:[D
+
+    aget-wide v1, v0, p1
+
+    const-wide/16 v3, 0x0
+
+    cmpl-double p1, v1, v3
+
+    if-lez p1, :cond_13
+
+    const/4 p1, 0x1
+
+    goto :goto_14
+
+    :cond_13
+    const/4 p1, 0x0
+
+    :goto_14
+    return p1
+.end method
+
+.method curve([D[D)[[D
+    .registers 16
+
+    .line 82
+    invoke-virtual {p0}, Lorg/egmp/carplay/ev/app/ChargeCurve;->learnedBands()I
+
+    move-result v0
+
+    if-nez v0, :cond_8
+
+    const/4 p1, 0x0
+
+    return-object p1
+
+    .line 83
+    :cond_8
+    const/16 v0, 0xb
+
+    new-array v1, v0, [D
+
+    new-array v2, v0, [D
+
+    .line 84
+    const/4 v3, 0x0
+
+    const/4 v4, 0x0
+
+    :goto_10
+    const/4 v5, 0x1
+
+    if-ge v4, v0, :cond_59
+
+    .line 85
+    iget-wide v6, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->capacityWh:D
+
+    int-to-double v8, v4
+
+    invoke-static {v8, v9}, Ljava/lang/Double;->isNaN(D)Z
+
+    mul-double v6, v6, v8
+
+    const-wide/high16 v8, 0x4024000000000000L    # 10.0
+
+    div-double/2addr v6, v8
+
+    aput-wide v6, v1, v4
+
+    .line 86
+    mul-int/lit8 v6, v4, 0x2
+
+    add-int/lit8 v7, v6, -0x1
+
+    .line 87
+    const-wide/16 v8, 0x0
+
+    if-ltz v7, :cond_34
+
+    invoke-virtual {p0, v7}, Lorg/egmp/carplay/ev/app/ChargeCurve;->confirmed(I)Z
+
+    move-result v10
+
+    if-eqz v10, :cond_34
+
+    iget-object v10, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->bestW:[D
+
+    aget-wide v11, v10, v7
+
+    add-double/2addr v8, v11
+
+    goto :goto_35
+
+    .line 88
+    :cond_34
+    const/4 v5, 0x0
+
+    :goto_35
+    const/16 v7, 0x14
+
+    if-ge v6, v7, :cond_46
+
+    invoke-virtual {p0, v6}, Lorg/egmp/carplay/ev/app/ChargeCurve;->confirmed(I)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_46
+
+    iget-object v7, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->bestW:[D
+
+    aget-wide v6, v7, v6
+
+    add-double/2addr v8, v6
+
+    add-int/lit8 v5, v5, 0x1
+
+    .line 89
+    :cond_46
+    if-lez v5, :cond_4e
+
+    int-to-double v5, v5
+
+    invoke-static {v5, v6}, Ljava/lang/Double;->isNaN(D)Z
+
+    div-double/2addr v8, v5
+
+    goto :goto_54
+
+    :cond_4e
+    aget-wide v5, v1, v4
+
+    invoke-static {p1, p2, v5, v6}, Lorg/egmp/carplay/ev/app/ChargeCurve;->interp([D[DD)D
+
+    move-result-wide v8
+
+    :goto_54
+    aput-wide v8, v2, v4
+
+    .line 84
+    add-int/lit8 v4, v4, 0x1
+
+    goto :goto_10
+
+    .line 91
+    :cond_59
+    const/4 p1, 0x2
+
+    new-array p1, p1, [[D
+
+    aput-object v1, p1, v3
+
+    aput-object v2, p1, v5
+
+    return-object p1
+.end method
+
+.method held(I)Z
+    .registers 15
+
+    .line 157
+    iget-object v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->profileE:[D
+
+    const/4 v1, 0x0
+
+    if-eqz v0, :cond_6a
+
+    iget-object v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->count:[I
+
+    aget v0, v0, p1
+
+    if-nez v0, :cond_c
+
+    goto :goto_6a
+
+    .line 158
+    :cond_c
+    nop
+
+    .line 159
+    iget v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->firstBand:I
+
+    const/4 v2, 0x1
+
+    add-int/2addr v0, v2
+
+    const-wide/16 v3, 0x0
+
+    :goto_13
+    iget v5, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->lastBand:I
+
+    if-ge v0, v5, :cond_2f
+
+    if-ltz v0, :cond_2c
+
+    iget-object v5, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->count:[I
+
+    aget v5, v5, v0
+
+    if-lez v5, :cond_2c
+
+    iget-object v6, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sumW:[D
+
+    aget-wide v7, v6, v0
+
+    int-to-double v5, v5
+
+    invoke-static {v5, v6}, Ljava/lang/Double;->isNaN(D)Z
+
+    div-double/2addr v7, v5
+
+    invoke-static {v3, v4, v7, v8}, Ljava/lang/Math;->max(DD)D
+
+    move-result-wide v3
+
+    :cond_2c
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_13
+
+    .line 160
+    :cond_2f
+    iget-object v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sumW:[D
+
+    aget-wide v5, v0, p1
+
+    iget-object v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->count:[I
+
+    aget v0, v0, p1
+
+    int-to-double v7, v0
+
+    invoke-static {v7, v8}, Ljava/lang/Double;->isNaN(D)Z
+
+    div-double/2addr v5, v7
+
+    .line 161
+    const-wide v7, 0x3feccccccccccccdL    # 0.9
+
+    mul-double v3, v3, v7
+
+    cmpl-double v0, v5, v3
+
+    if-ltz v0, :cond_69
+
+    iget-object v0, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->profileE:[D
+
+    iget-object v3, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->profileW:[D
+
+    iget-wide v7, p0, Lorg/egmp/carplay/ev/app/ChargeCurve;->capacityWh:D
+
+    int-to-double v9, p1
+
+    const-wide/high16 v11, 0x3fe0000000000000L    # 0.5
+
+    invoke-static {v9, v10}, Ljava/lang/Double;->isNaN(D)Z
+
+    add-double/2addr v9, v11
+
+    mul-double v7, v7, v9
+
+    const-wide/high16 v9, 0x4034000000000000L    # 20.0
+
+    div-double/2addr v7, v9
+
+    invoke-static {v0, v3, v7, v8}, Lorg/egmp/carplay/ev/app/ChargeCurve;->interp([D[DD)D
+
+    move-result-wide v3
+
+    const-wide v7, 0x3feb333333333333L    # 0.85
+
+    mul-double v3, v3, v7
+
+    cmpg-double p1, v5, v3
+
+    if-gez p1, :cond_69
+
+    const/4 v1, 0x1
+
+    :cond_69
+    return v1
+
+    .line 157
+    :cond_6a
+    :goto_6a
+    return v1
+.end method
+
+.method learnedBands()I
+    .registers 4
+
+    .line 76
+    const/4 v0, 0x0
+
+    const/4 v1, 0x0
+
+    :goto_2
+    const/16 v2, 0x14
+
+    if-ge v0, v2, :cond_11
+
+    invoke-virtual {p0, v0}, Lorg/egmp/carplay/ev/app/ChargeCurve;->confirmed(I)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_e
+
+    add-int/lit8 v1, v1, 0x1
+
+    :cond_e
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_2
+
+    :cond_11
+    return v1
+.end method
+
+.method observe(JJLjava/lang/Double;Ljava/lang/Double;)Ljava/lang/String;
+    .registers 31
+
+    .line 104
+    move-object/from16 v0, p0
+
+    move-wide/from16 v1, p1
+
+    move-object/from16 v3, p5
+
+    move-object/from16 v4, p6
+
+    const/4 v5, 0x0
+
+    if-eqz v3, :cond_19b
+
+    if-eqz v4, :cond_19b
+
+    invoke-virtual/range {p5 .. p5}, Ljava/lang/Double;->doubleValue()D
+
+    move-result-wide v6
+
+    invoke-static {v6, v7}, Ljava/lang/Double;->isNaN(D)Z
+
+    move-result v6
+
+    if-nez v6, :cond_19b
+
+    invoke-virtual/range {p6 .. p6}, Ljava/lang/Double;->doubleValue()D
+
+    move-result-wide v6
+
+    invoke-static {v6, v7}, Ljava/lang/Double;->isNaN(D)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_23
+
+    goto/16 :goto_19b
+
+    .line 105
+    :cond_23
+    invoke-virtual/range {p5 .. p5}, Ljava/lang/Double;->doubleValue()D
+
+    move-result-wide v6
+
+    .line 106
+    iget-object v8, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->prevSoc:Ljava/lang/Double;
+
+    const-wide v9, 0xdf8475800L
+
+    if-eqz v8, :cond_42
+
+    iget-wide v13, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->prevNs:J
+
+    sub-long v15, v1, v13
+
+    const-wide/16 v17, 0x0
+
+    cmp-long v19, v15, v17
+
+    if-ltz v19, :cond_40
+
+    sub-long v13, v1, v13
+
+    cmp-long v15, v13, v9
+
+    if-lez v15, :cond_42
+
+    :cond_40
+    const/4 v13, 0x1
+
+    goto :goto_43
+
+    :cond_42
+    const/4 v13, 0x0
+
+    .line 108
+    :goto_43
+    const-wide/high16 v14, 0x4059000000000000L    # 100.0
+
+    const-wide v16, 0x40ac200000000000L    # 3600.0
+
+    const-wide v18, 0x41cdcd6500000000L    # 1.0E9
+
+    if-eqz v8, :cond_7b
+
+    if-nez v13, :cond_7b
+
+    invoke-virtual {v8}, Ljava/lang/Double;->doubleValue()D
+
+    move-result-wide v20
+
+    sub-double v20, v6, v20
+
+    invoke-static/range {v20 .. v21}, Ljava/lang/Math;->abs(D)D
+
+    move-result-wide v20
+
+    iget-wide v9, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->maxW:D
+
+    iget-wide v11, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->prevNs:J
+
+    sub-long v11, v1, v11
+
+    long-to-double v11, v11
+
+    invoke-static {v11, v12}, Ljava/lang/Double;->isNaN(D)Z
+
+    div-double v11, v11, v18
+
+    mul-double v9, v9, v11
+
+    div-double v9, v9, v16
+
+    iget-wide v11, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->capacityWh:D
+
+    div-double/2addr v9, v11
+
+    mul-double v9, v9, v14
+
+    const-wide/high16 v11, 0x3fe0000000000000L    # 0.5
+
+    add-double/2addr v9, v11
+
+    cmpl-double v11, v20, v9
+
+    if-lez v11, :cond_7b
+
+    const/4 v9, 0x1
+
+    goto :goto_7c
+
+    :cond_7b
+    const/4 v9, 0x0
+
+    .line 109
+    :goto_7c
+    iget-object v10, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->prevSoc:Ljava/lang/Double;
+
+    if-eqz v10, :cond_8e
+
+    if-nez v13, :cond_8e
+
+    if-nez v9, :cond_8e
+
+    invoke-virtual {v10}, Ljava/lang/Double;->doubleValue()D
+
+    move-result-wide v10
+
+    cmpl-double v12, v6, v10
+
+    if-eqz v12, :cond_8e
+
+    const/4 v10, 0x1
+
+    goto :goto_8f
+
+    :cond_8e
+    const/4 v10, 0x0
+
+    .line 111
+    :goto_8f
+    iget-wide v11, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->prevNs:J
+
+    sub-long v20, v1, v11
+
+    const-wide/16 v22, 0x2
+
+    div-long v20, v20, v22
+
+    add-long v11, v11, v20
+
+    .line 112
+    nop
+
+    .line 113
+    if-nez v13, :cond_c8
+
+    if-nez v9, :cond_c8
+
+    iget-boolean v9, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->active:Z
+
+    if-eqz v9, :cond_c6
+
+    iget-object v9, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->prevSoc:Ljava/lang/Double;
+
+    invoke-virtual {v9}, Ljava/lang/Double;->doubleValue()D
+
+    move-result-wide v20
+
+    cmpg-double v9, v6, v20
+
+    if-ltz v9, :cond_c8
+
+    invoke-virtual/range {p6 .. p6}, Ljava/lang/Double;->doubleValue()D
+
+    move-result-wide v20
+
+    iget-object v9, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->startOdo:Ljava/lang/Double;
+
+    invoke-virtual {v9}, Ljava/lang/Double;->doubleValue()D
+
+    move-result-wide v22
+
+    sub-double v20, v20, v22
+
+    invoke-static/range {v20 .. v21}, Ljava/lang/Math;->abs(D)D
+
+    move-result-wide v20
+
+    const-wide v22, 0x3fa999999999999aL    # 0.05
+
+    cmpl-double v9, v20, v22
+
+    if-lez v9, :cond_c6
+
+    goto :goto_c8
+
+    .line 114
+    :cond_c6
+    move-object v9, v5
+
+    goto :goto_cc
+
+    .line 113
+    :cond_c8
+    :goto_c8
+    invoke-direct/range {p0 .. p0}, Lorg/egmp/carplay/ev/app/ChargeCurve;->restart()Ljava/lang/String;
+
+    move-result-object v9
+
+    .line 114
+    :goto_cc
+    iget-wide v14, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->prevNs:J
+
+    sub-long v14, v1, v14
+
+    .line 115
+    iput-object v3, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->prevSoc:Ljava/lang/Double;
+
+    iput-wide v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->prevNs:J
+
+    .line 116
+    if-nez v10, :cond_d7
+
+    return-object v9
+
+    .line 117
+    :cond_d7
+    iget-boolean v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->active:Z
+
+    if-nez v1, :cond_e4
+
+    const/4 v1, 0x1
+
+    iput-boolean v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->active:Z
+
+    iput-object v4, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->startOdo:Ljava/lang/Double;
+
+    move-wide/from16 v1, p3
+
+    iput-wide v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sessionMs:J
+
+    .line 119
+    :cond_e4
+    const-wide v1, 0x37e11d600L
+
+    cmp-long v3, v14, v1
+
+    if-lez v3, :cond_ee
+
+    return-object v9
+
+    .line 120
+    :cond_ee
+    iget v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->n:I
+
+    const/16 v2, 0x100
+
+    if-ne v1, v2, :cond_10a
+
+    iget-object v2, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->edgeNs:[J
+
+    const/4 v3, 0x1
+
+    sub-int/2addr v1, v3
+
+    const/4 v4, 0x0
+
+    invoke-static {v2, v3, v2, v4, v1}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+
+    iget-object v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->edgeSoc:[D
+
+    iget v2, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->n:I
+
+    sub-int/2addr v2, v3
+
+    invoke-static {v1, v3, v1, v4, v2}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+
+    iget v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->n:I
+
+    sub-int/2addr v1, v3
+
+    iput v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->n:I
+
+    goto :goto_10b
+
+    :cond_10a
+    const/4 v3, 0x1
+
+    .line 121
+    :goto_10b
+    iget-object v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->edgeNs:[J
+
+    iget v2, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->n:I
+
+    aput-wide v11, v1, v2
+
+    iget-object v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->edgeSoc:[D
+
+    aput-wide v6, v1, v2
+
+    add-int/2addr v2, v3
+
+    iput v2, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->n:I
+
+    .line 123
+    add-int/lit8 v2, v2, -0x2
+
+    :goto_11a
+    if-ltz v2, :cond_180
+
+    .line 124
+    iget-object v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->edgeSoc:[D
+
+    aget-wide v3, v1, v2
+
+    sub-double v9, v6, v3
+
+    iget-object v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->edgeNs:[J
+
+    aget-wide v13, v1, v2
+
+    sub-long v13, v11, v13
+
+    long-to-double v13, v13
+
+    invoke-static {v13, v14}, Ljava/lang/Double;->isNaN(D)Z
+
+    div-double v13, v13, v18
+
+    .line 125
+    const-wide v22, 0x4056800000000000L    # 90.0
+
+    cmpg-double v1, v13, v22
+
+    if-ltz v1, :cond_17a
+
+    const-wide/high16 v22, 0x3ff0000000000000L    # 1.0
+
+    cmpg-double v1, v9, v22
+
+    if-gez v1, :cond_141
+
+    const/4 v4, 0x1
+
+    const-wide/high16 v20, 0x4059000000000000L    # 100.0
+
+    goto :goto_17d
+
+    .line 126
+    :cond_141
+    const-wide/high16 v20, 0x4059000000000000L    # 100.0
+
+    div-double v9, v9, v20
+
+    iget-wide v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->capacityWh:D
+
+    mul-double v9, v9, v1
+
+    mul-double v9, v9, v16
+
+    div-double/2addr v9, v13
+
+    .line 127
+    iget-wide v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->minW:D
+
+    cmpl-double v13, v9, v1
+
+    if-ltz v13, :cond_180
+
+    iget-wide v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->maxW:D
+
+    cmpg-double v13, v9, v1
+
+    if-gtz v13, :cond_180
+
+    add-double/2addr v6, v3
+
+    const-wide/high16 v1, 0x4000000000000000L    # 2.0
+
+    div-double/2addr v6, v1
+
+    invoke-static {v6, v7}, Lorg/egmp/carplay/ev/app/ChargeCurve;->band(D)I
+
+    move-result v1
+
+    iget-object v2, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->sumW:[D
+
+    aget-wide v3, v2, v1
+
+    add-double/2addr v3, v9
+
+    aput-wide v3, v2, v1
+
+    iget-object v2, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->count:[I
+
+    aget v3, v2, v1
+
+    const/4 v4, 0x1
+
+    add-int/2addr v3, v4
+
+    aput v3, v2, v1
+
+    iput-boolean v4, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->dirty:Z
+
+    iget v2, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->firstBand:I
+
+    if-gez v2, :cond_177
+
+    iput v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->firstBand:I
+
+    :cond_177
+    iput v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->lastBand:I
+
+    goto :goto_180
+
+    .line 125
+    :cond_17a
+    const/4 v4, 0x1
+
+    const-wide/high16 v20, 0x4059000000000000L    # 100.0
+
+    .line 123
+    :goto_17d
+    add-int/lit8 v2, v2, -0x1
+
+    goto :goto_11a
+
+    .line 130
+    :cond_180
+    :goto_180
+    iget-boolean v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->dirty:Z
+
+    if-eqz v1, :cond_19a
+
+    iget-wide v1, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->savedNs:J
+
+    sub-long v1, v11, v1
+
+    const-wide v3, 0xdf8475800L
+
+    cmp-long v6, v1, v3
+
+    if-gez v6, :cond_192
+
+    goto :goto_19a
+
+    .line 131
+    :cond_192
+    iput-wide v11, v0, Lorg/egmp/carplay/ev/app/ChargeCurve;->savedNs:J
+
+    .line 132
+    const/4 v1, 0x0
+
+    invoke-direct {v0, v1}, Lorg/egmp/carplay/ev/app/ChargeCurve;->flush(Z)Ljava/lang/String;
+
+    move-result-object v1
+
+    return-object v1
+
+    .line 130
+    :cond_19a
+    :goto_19a
+    return-object v5
+
+    .line 104
+    :cond_19b
+    :goto_19b
+    return-object v5
+.end method
+
 N Lorg/egmp/carplay/ev/app/RoadModel; org/egmp/carplay/ev/app/RoadModel.smali 166
 .class public final Lorg/egmp/carplay/ev/app/RoadModel;
 .super Ljava/lang/Object;
@@ -9175,7 +10990,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot; org/egmp/carplay/ev/app/Vehic
     return-void
 .end method
 
-N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.smali 2381
+N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.smali 2933
 .class public final Lorg/egmp/carplay/ev/app/VehicleSource;
 .super Ljava/lang/Object;
 .source "VehicleSource.java"
@@ -9202,6 +11017,8 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
 .field private final calibration:Lorg/egmp/carplay/ev/app/Calibration;
 
+.field private final chargeCurve:Lorg/egmp/carplay/ev/app/ChargeCurve;
+
 .field private final charging:Ljava/lang/String;
 
 .field private final consumption:Ljava/lang/String;
@@ -9215,6 +11032,8 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 .field public final highScale:D
 
 .field private lastAuxiliary:Ljava/lang/Integer;
+
+.field public final learnedChargeBands:I
 
 .field public final lowScale:D
 
@@ -9231,19 +11050,19 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
 # direct methods
 .method public constructor <init>(Ljava/lang/Object;Ljava/lang/String;)V
-    .registers 20
+    .registers 34
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/lang/Exception;
         }
     .end annotation
 
-    .line 31
+    .line 34
     move-object/from16 v0, p0
 
     invoke-direct/range {p0 .. p0}, Ljava/lang/Object;-><init>()V
 
-    .line 32
+    .line 35
     move-object/from16 v1, p1
 
     iput-object v1, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->service:Ljava/lang/Object;
@@ -9254,7 +11073,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     invoke-direct {v2, v3}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
-    .line 33
+    .line 36
     const-string v3, "schema_version"
 
     invoke-virtual {v2, v3}, Lorg/json/JSONObject;->getInt(Ljava/lang/String;)I
@@ -9263,9 +11082,9 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     const/4 v4, 0x1
 
-    if-ne v3, v4, :cond_209
+    if-ne v3, v4, :cond_2d4
 
-    .line 34
+    .line 37
     const-string v3, "vehicle"
 
     invoke-virtual {v2, v3}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
@@ -9280,12 +11099,12 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     iput-object v3, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->displayName:Ljava/lang/String;
 
-    .line 35
+    .line 38
     invoke-virtual {v3}, Ljava/lang/String;->length()I
 
     move-result v5
 
-    if-eqz v5, :cond_201
+    if-eqz v5, :cond_2cc
 
     invoke-virtual {v3}, Ljava/lang/String;->length()I
 
@@ -9293,7 +11112,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     const/16 v6, 0x50
 
-    if-gt v5, v6, :cond_201
+    if-gt v5, v6, :cond_2cc
 
     const/4 v5, 0x0
 
@@ -9301,25 +11120,25 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result v3
 
-    if-gez v3, :cond_201
+    if-gez v3, :cond_2cc
 
-    .line 36
+    .line 39
     const-string v3, "connectors"
 
     invoke-virtual {v2, v3}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
     move-result-object v6
 
-    .line 37
+    .line 40
     invoke-virtual {v6}, Lorg/json/JSONArray;->length()I
 
     move-result v7
 
     const/4 v8, 0x2
 
-    if-ne v7, v8, :cond_1fb
+    if-ne v7, v8, :cond_2c6
 
-    .line 38
+    .line 41
     const/4 v3, 0x0
 
     const/4 v7, 0x0
@@ -9349,14 +11168,14 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result-object v12
 
-    .line 39
+    .line 42
     if-lt v13, v4, :cond_87
 
     const v14, 0xf4240
 
     if-gt v13, v14, :cond_87
 
-    .line 40
+    .line 43
     invoke-static {v12}, Lorg/egmp/carplay/ev/app/VehicleSource;->dcType(Ljava/lang/String;)I
 
     move-result v14
@@ -9365,7 +11184,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result v12
 
-    .line 41
+    .line 44
     if-ltz v14, :cond_76
 
     if-nez v7, :cond_76
@@ -9385,13 +11204,13 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move v9, v13
 
-    .line 38
+    .line 41
     :goto_7c
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_4e
 
-    .line 41
+    .line 44
     :cond_7f
     new-instance v1, Ljava/lang/IllegalArgumentException;
 
@@ -9401,7 +11220,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw v1
 
-    .line 39
+    .line 42
     :cond_87
     new-instance v1, Ljava/lang/IllegalArgumentException;
 
@@ -9411,7 +11230,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw v1
 
-    .line 42
+    .line 45
     :cond_8f
     iput v7, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->dcW:I
 
@@ -9421,7 +11240,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     iput v11, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->acType:I
 
-    .line 43
+    .line 46
     const-string v3, "battery"
 
     invoke-virtual {v2, v3}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
@@ -9444,18 +11263,18 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     iput v3, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->maxWh:I
 
-    .line 45
-    if-nez v6, :cond_1f3
+    .line 48
+    if-nez v6, :cond_2be
 
     const/16 v6, 0x3e8
 
-    if-lt v3, v6, :cond_1f3
+    if-lt v3, v6, :cond_2be
 
     const v6, 0x30d40
 
-    if-gt v3, v6, :cond_1f3
+    if-gt v3, v6, :cond_2be
 
-    .line 46
+    .line 49
     const-string v3, "charging_contract"
 
     invoke-virtual {v2, v3}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
@@ -9468,7 +11287,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result-object v6
 
-    .line 47
+    .line 50
     const-string v7, "model_id"
 
     invoke-virtual {v3, v7}, Lorg/json/JSONObject;->getInt(Ljava/lang/String;)I
@@ -9477,7 +11296,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     const v9, 0xc0000a
 
-    if-ne v8, v9, :cond_1eb
+    if-ne v8, v9, :cond_2b6
 
     invoke-virtual {v6, v7}, Lorg/json/JSONObject;->getInt(Ljava/lang/String;)I
 
@@ -9485,9 +11304,9 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     const v8, 0xc00009
 
-    if-ne v7, v8, :cond_1eb
+    if-ne v7, v8, :cond_2b6
 
-    .line 48
+    .line 51
     const-string v7, "vehicle_parameters"
 
     invoke-virtual {v3, v7}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
@@ -9498,105 +11317,105 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result-object v9
 
-    .line 49
+    .line 52
     const-string v10, "vehicle_energy_axis_wh"
 
     invoke-virtual {v8, v10}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
-    move-result-object v10
+    move-result-object v11
 
-    invoke-virtual {v10}, Lorg/json/JSONArray;->length()I
+    invoke-virtual {v11}, Lorg/json/JSONArray;->length()I
 
-    move-result v10
+    move-result v11
 
-    const/16 v11, 0xb
+    const/16 v12, 0xb
 
-    if-ne v10, v11, :cond_1e3
+    if-ne v11, v12, :cond_2ae
 
-    const-string v10, "vehicle_charge_axis_w"
+    const-string v11, "vehicle_charge_axis_w"
 
-    invoke-virtual {v8, v10}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+    invoke-virtual {v8, v11}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
-    move-result-object v10
+    move-result-object v13
 
-    invoke-virtual {v10}, Lorg/json/JSONArray;->length()I
+    invoke-virtual {v13}, Lorg/json/JSONArray;->length()I
 
-    move-result v10
+    move-result v13
 
-    if-ne v10, v11, :cond_1e3
+    if-ne v13, v12, :cond_2ae
 
-    const-string v10, "energy_w_per_h"
+    const-string v13, "energy_w_per_h"
 
-    invoke-virtual {v8, v10}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+    invoke-virtual {v8, v13}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
-    move-result-object v8
+    move-result-object v13
 
-    invoke-virtual {v8}, Lorg/json/JSONArray;->length()I
+    invoke-virtual {v13}, Lorg/json/JSONArray;->length()I
 
-    move-result v8
+    move-result v13
 
-    const/16 v10, 0x15
+    const/16 v14, 0x15
 
-    if-ne v8, v10, :cond_1e3
+    if-ne v13, v14, :cond_2ae
 
-    const-string v8, "vehicle_consumption_values_wh_per_m"
+    const-string v13, "vehicle_consumption_values_wh_per_m"
 
-    invoke-virtual {v9, v8}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+    invoke-virtual {v9, v13}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
-    move-result-object v10
+    move-result-object v14
 
-    invoke-virtual {v10}, Lorg/json/JSONArray;->length()I
-
-    move-result v10
-
-    const/16 v11, 0xa
-
-    if-ne v10, v11, :cond_1e3
-
-    .line 50
-    invoke-virtual {v9, v8}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
-
-    move-result-object v8
-
-    invoke-virtual {v8}, Lorg/json/JSONArray;->length()I
-
-    move-result v9
-
-    new-array v10, v9, [D
-
-    .line 51
-    const/4 v11, 0x0
-
-    :goto_123
-    const-wide/16 v12, 0x0
-
-    if-ge v11, v9, :cond_14a
-
-    invoke-virtual {v8, v11}, Lorg/json/JSONArray;->getDouble(I)D
-
-    move-result-wide v14
-
-    aput-wide v14, v10, v11
-
-    invoke-static {v14, v15}, Ljava/lang/Double;->isNaN(D)Z
+    invoke-virtual {v14}, Lorg/json/JSONArray;->length()I
 
     move-result v14
 
-    if-nez v14, :cond_142
+    const/16 v15, 0xa
 
-    aget-wide v14, v10, v11
+    if-ne v14, v15, :cond_2ae
 
-    cmpg-double v16, v14, v12
+    .line 53
+    invoke-virtual {v9, v13}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
-    if-lez v16, :cond_142
+    move-result-object v9
 
-    const-wide/high16 v12, 0x3ff0000000000000L    # 1.0
+    invoke-virtual {v9}, Lorg/json/JSONArray;->length()I
 
-    cmpl-double v16, v14, v12
+    move-result v13
 
-    if-gtz v16, :cond_142
+    new-array v14, v13, [D
 
-    add-int/lit8 v11, v11, 0x1
+    .line 54
+    const/4 v15, 0x0
+
+    :goto_123
+    const-wide/16 v16, 0x0
+
+    if-ge v15, v13, :cond_14a
+
+    invoke-virtual {v9, v15}, Lorg/json/JSONArray;->getDouble(I)D
+
+    move-result-wide v18
+
+    aput-wide v18, v14, v15
+
+    invoke-static/range {v18 .. v19}, Ljava/lang/Double;->isNaN(D)Z
+
+    move-result v18
+
+    if-nez v18, :cond_142
+
+    aget-wide v18, v14, v15
+
+    cmpg-double v20, v18, v16
+
+    if-lez v20, :cond_142
+
+    const-wide/high16 v16, 0x3ff0000000000000L    # 1.0
+
+    cmpl-double v20, v18, v16
+
+    if-gtz v20, :cond_142
+
+    add-int/lit8 v15, v15, 0x1
 
     goto :goto_123
 
@@ -9609,119 +11428,351 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw v1
 
-    .line 52
+    .line 55
     :cond_14a
     invoke-static/range {p1 .. p1}, Lorg/egmp/carplay/ev/app/VehicleSource;->calibrationFile(Ljava/lang/Object;)Ljava/io/File;
 
-    move-result-object v1
+    move-result-object v15
 
-    const-string v11, "profile_id"
+    const-string v12, "profile_id"
 
-    const-string v14, ""
+    const-string v4, ""
 
-    invoke-virtual {v2, v11, v14}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {v2, v12, v4}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object v2
+    move-result-object v5
 
-    iget v11, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->maxWh:I
+    iget v1, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->maxWh:I
 
-    int-to-double v14, v11
+    move-object/from16 v20, v6
 
-    invoke-static {v1, v2, v10, v14, v15}, Lorg/egmp/carplay/ev/app/Calibration;->load(Ljava/io/File;Ljava/lang/String;[DD)Lorg/egmp/carplay/ev/app/Calibration;
+    move-object/from16 v21, v7
+
+    int-to-double v6, v1
+
+    invoke-static {v15, v5, v14, v6, v7}, Lorg/egmp/carplay/ev/app/Calibration;->load(Ljava/io/File;Ljava/lang/String;[DD)Lorg/egmp/carplay/ev/app/Calibration;
 
     move-result-object v1
 
     iput-object v1, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->calibration:Lorg/egmp/carplay/ev/app/Calibration;
 
-    .line 53
+    .line 56
     invoke-virtual {v1}, Lorg/egmp/carplay/ev/app/Calibration;->scales()[D
 
     move-result-object v1
 
-    aget-wide v14, v1, v5
+    const/4 v5, 0x0
 
-    iput-wide v14, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->lowScale:D
+    aget-wide v6, v1, v5
 
-    aget-wide v14, v1, v4
+    iput-wide v6, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->lowScale:D
 
-    iput-wide v14, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->highScale:D
+    const/4 v5, 0x1
 
-    .line 54
-    const-wide v14, 0x405b800000000000L    # 110.0
+    aget-wide v6, v1, v5
 
-    invoke-static {v1, v14, v15}, Lorg/egmp/carplay/ev/app/Calibration;->at([DD)D
+    iput-wide v6, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->highScale:D
 
-    move-result-wide v12
+    .line 57
+    const-wide v5, 0x405b800000000000L    # 110.0
 
-    iput-wide v12, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->roadScale:D
+    move-object v7, v2
 
-    invoke-static {v10, v14, v15}, Lepp/ev/Profile$Tables;->at([DD)D
+    move-object v15, v3
 
-    move-result-wide v14
+    invoke-static {v1, v5, v6}, Lorg/egmp/carplay/ev/app/Calibration;->at([DD)D
 
-    mul-double v14, v14, v12
+    move-result-wide v2
 
-    iput-wide v14, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->roadWhPerM:D
+    iput-wide v2, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->roadScale:D
 
-    .line 55
-    nop
+    invoke-static {v14, v5, v6}, Lepp/ev/Profile$Tables;->at([DD)D
 
-    :goto_17f
-    if-ge v5, v9, :cond_1a3
+    move-result-wide v5
 
-    aget-wide v11, v10, v5
+    mul-double v5, v5, v2
 
-    sget-object v2, Lepp/ev/Profile$Tables;->SPEEDS_KMH:[D
+    iput-wide v5, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->roadWhPerM:D
 
-    aget-wide v13, v2, v5
+    .line 58
+    const/4 v5, 0x0
+
+    :goto_187
+    if-ge v5, v13, :cond_1b3
+
+    aget-wide v2, v14, v5
+
+    sget-object v6, Lepp/ev/Profile$Tables;->SPEEDS_KMH:[D
+
+    move/from16 v22, v13
+
+    move-object/from16 v23, v14
+
+    aget-wide v13, v6, v5
 
     invoke-static {v1, v13, v14}, Lorg/egmp/carplay/ev/app/Calibration;->at([DD)D
 
     move-result-wide v13
 
-    mul-double v11, v11, v13
+    mul-double v2, v2, v13
 
     const-wide v13, 0x40f86a0000000000L    # 100000.0
 
-    mul-double v11, v11, v13
+    mul-double v2, v2, v13
 
-    invoke-static {v11, v12}, Ljava/lang/Math;->round(D)J
+    invoke-static {v2, v3}, Ljava/lang/Math;->round(D)J
 
-    move-result-wide v11
+    move-result-wide v2
 
-    long-to-double v11, v11
+    long-to-double v2, v2
 
-    invoke-static {v11, v12}, Ljava/lang/Double;->isNaN(D)Z
+    invoke-static {v2, v3}, Ljava/lang/Double;->isNaN(D)Z
 
-    div-double/2addr v11, v13
+    div-double/2addr v2, v13
 
-    invoke-virtual {v8, v5, v11, v12}, Lorg/json/JSONArray;->put(ID)Lorg/json/JSONArray;
+    invoke-virtual {v9, v5, v2, v3}, Lorg/json/JSONArray;->put(ID)Lorg/json/JSONArray;
 
     add-int/lit8 v5, v5, 0x1
 
-    goto :goto_17f
+    move/from16 v13, v22
 
-    .line 56
-    :cond_1a3
-    invoke-virtual {v3}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+    move-object/from16 v14, v23
+
+    goto :goto_187
+
+    .line 61
+    :cond_1b3
+    invoke-static/range {p1 .. p1}, Lorg/egmp/carplay/ev/app/VehicleSource;->chargeFile(Ljava/lang/Object;)Ljava/io/File;
+
+    move-result-object v24
+
+    iget v1, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->maxWh:I
+
+    int-to-double v1, v1
+
+    iget v3, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->acW:I
+
+    int-to-double v5, v3
+
+    iget v3, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->dcW:I
+
+    int-to-double v13, v3
+
+    move-wide/from16 v25, v1
+
+    move-wide/from16 v27, v5
+
+    move-wide/from16 v29, v13
+
+    invoke-static/range {v24 .. v30}, Lorg/egmp/carplay/ev/app/ChargeCurve;->load(Ljava/io/File;DDD)Lorg/egmp/carplay/ev/app/ChargeCurve;
+
+    move-result-object v1
+
+    iput-object v1, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->chargeCurve:Lorg/egmp/carplay/ev/app/ChargeCurve;
+
+    invoke-virtual {v1}, Lorg/egmp/carplay/ev/app/ChargeCurve;->learnedBands()I
+
+    move-result v1
+
+    iput v1, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->learnedChargeBands:I
+
+    .line 62
+    invoke-virtual {v8, v10}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+
+    move-result-object v1
+
+    invoke-virtual {v8, v11}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+
+    move-result-object v2
+
+    .line 63
+    const/16 v3, 0xb
+
+    new-array v5, v3, [D
+
+    new-array v6, v3, [D
+
+    .line 64
+    const/4 v9, 0x0
+
+    :goto_1e1
+    if-ge v9, v3, :cond_21e
+
+    invoke-virtual {v1, v9}, Lorg/json/JSONArray;->getDouble(I)D
+
+    move-result-wide v13
+
+    aput-wide v13, v5, v9
+
+    invoke-virtual {v2, v9}, Lorg/json/JSONArray;->getDouble(I)D
+
+    move-result-wide v13
+
+    aput-wide v13, v6, v9
+
+    aget-wide v13, v5, v9
+
+    invoke-static {v13, v14}, Ljava/lang/Double;->isNaN(D)Z
+
+    move-result v3
+
+    if-nez v3, :cond_216
+
+    aget-wide v13, v6, v9
+
+    invoke-static {v13, v14}, Ljava/lang/Double;->isNaN(D)Z
+
+    move-result v3
+
+    if-nez v3, :cond_216
+
+    aget-wide v13, v6, v9
+
+    cmpg-double v3, v13, v16
+
+    if-lez v3, :cond_216
+
+    if-lez v9, :cond_211
+
+    aget-wide v13, v5, v9
+
+    add-int/lit8 v3, v9, -0x1
+
+    aget-wide v22, v5, v3
+
+    cmpg-double v3, v13, v22
+
+    if-ltz v3, :cond_216
+
+    :cond_211
+    add-int/lit8 v9, v9, 0x1
+
+    const/16 v3, 0xb
+
+    goto :goto_1e1
+
+    :cond_216
+    new-instance v1, Ljava/lang/IllegalArgumentException;
+
+    const-string v2, "charging curve"
+
+    invoke-direct {v1, v2}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
+
+    throw v1
+
+    .line 67
+    :cond_21e
+    invoke-virtual {v7, v12, v4}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "-lr"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_232
+
+    iget-object v1, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->chargeCurve:Lorg/egmp/carplay/ev/app/ChargeCurve;
+
+    iput-object v5, v1, Lorg/egmp/carplay/ev/app/ChargeCurve;->profileE:[D
+
+    iget-object v1, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->chargeCurve:Lorg/egmp/carplay/ev/app/ChargeCurve;
+
+    iput-object v6, v1, Lorg/egmp/carplay/ev/app/ChargeCurve;->profileW:[D
+
+    .line 68
+    :cond_232
+    iget-object v1, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->chargeCurve:Lorg/egmp/carplay/ev/app/ChargeCurve;
+
+    invoke-virtual {v1, v5, v6}, Lorg/egmp/carplay/ev/app/ChargeCurve;->curve([D[D)[[D
+
+    move-result-object v1
+
+    .line 69
+    if-eqz v1, :cond_26c
+
+    .line 70
+    new-instance v2, Lorg/json/JSONArray;
+
+    invoke-direct {v2}, Lorg/json/JSONArray;-><init>()V
+
+    new-instance v3, Lorg/json/JSONArray;
+
+    invoke-direct {v3}, Lorg/json/JSONArray;-><init>()V
+
+    .line 71
+    const/4 v5, 0x0
+
+    :goto_245
+    const/16 v4, 0xb
+
+    if-ge v5, v4, :cond_266
+
+    const/4 v6, 0x0
+
+    aget-object v7, v1, v6
+
+    aget-wide v12, v7, v5
+
+    invoke-static {v12, v13}, Ljava/lang/Math;->round(D)J
+
+    move-result-wide v12
+
+    long-to-int v7, v12
+
+    invoke-virtual {v2, v7}, Lorg/json/JSONArray;->put(I)Lorg/json/JSONArray;
+
+    const/4 v7, 0x1
+
+    aget-object v9, v1, v7
+
+    aget-wide v12, v9, v5
+
+    invoke-static {v12, v13}, Ljava/lang/Math;->round(D)J
+
+    move-result-wide v12
+
+    long-to-int v9, v12
+
+    invoke-virtual {v3, v9}, Lorg/json/JSONArray;->put(I)Lorg/json/JSONArray;
+
+    add-int/lit8 v5, v5, 0x1
+
+    goto :goto_245
+
+    .line 72
+    :cond_266
+    invoke-virtual {v8, v10, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    invoke-virtual {v8, v11, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    .line 74
+    :cond_26c
+    invoke-virtual {v15}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
 
     move-result-object v1
 
     iput-object v1, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->charging:Ljava/lang/String;
 
-    invoke-virtual {v6}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+    invoke-virtual/range {v20 .. v20}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
 
     move-result-object v2
 
     iput-object v2, v0, Lorg/egmp/carplay/ev/app/VehicleSource;->consumption:Ljava/lang/String;
 
-    .line 57
+    .line 75
     invoke-static {v1}, Lorg/egmp/carplay/ev/app/VehicleSource;->bounded(Ljava/lang/String;)[B
 
     invoke-static {v2}, Lorg/egmp/carplay/ev/app/VehicleSource;->bounded(Ljava/lang/String;)[B
 
-    .line 58
-    invoke-virtual {v6, v7}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
+    .line 76
+    move-object/from16 v1, v20
+
+    move-object/from16 v2, v21
+
+    invoke-virtual {v1, v2}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object v1
 
@@ -9731,36 +11782,34 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result-wide v1
 
-    .line 59
+    .line 77
     invoke-static {v1, v2}, Ljava/lang/Double;->isNaN(D)Z
 
     move-result v3
 
-    if-nez v3, :cond_1db
+    if-nez v3, :cond_2a6
 
     invoke-static {v1, v2}, Ljava/lang/Double;->isInfinite(D)Z
 
     move-result v3
 
-    if-nez v3, :cond_1db
+    if-nez v3, :cond_2a6
 
-    const-wide/16 v3, 0x0
+    cmpg-double v3, v1, v16
 
-    cmpg-double v5, v1, v3
-
-    if-ltz v5, :cond_1db
+    if-ltz v3, :cond_2a6
 
     const-wide v3, 0x40dd4c0000000000L    # 30000.0
 
     cmpl-double v5, v1, v3
 
-    if-gtz v5, :cond_1db
+    if-gtz v5, :cond_2a6
 
-    .line 60
+    .line 78
     return-void
 
-    .line 59
-    :cond_1db
+    .line 77
+    :cond_2a6
     new-instance v1, Ljava/lang/IllegalArgumentException;
 
     const-string v2, "auxiliary default"
@@ -9769,8 +11818,8 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw v1
 
-    .line 49
-    :cond_1e3
+    .line 52
+    :cond_2ae
     new-instance v1, Ljava/lang/IllegalArgumentException;
 
     const-string v2, "contract shape"
@@ -9779,8 +11828,8 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw v1
 
-    .line 47
-    :cond_1eb
+    .line 50
+    :cond_2b6
     new-instance v1, Ljava/lang/IllegalArgumentException;
 
     const-string v2, "contract roles"
@@ -9789,8 +11838,8 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw v1
 
-    .line 45
-    :cond_1f3
+    .line 48
+    :cond_2be
     new-instance v1, Ljava/lang/IllegalArgumentException;
 
     const-string v2, "unsupported capacity"
@@ -9799,16 +11848,16 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw v1
 
-    .line 37
-    :cond_1fb
+    .line 40
+    :cond_2c6
     new-instance v1, Ljava/lang/IllegalArgumentException;
 
     invoke-direct {v1, v3}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
 
     throw v1
 
-    .line 35
-    :cond_201
+    .line 38
+    :cond_2cc
     new-instance v1, Ljava/lang/IllegalArgumentException;
 
     const-string v2, "display name"
@@ -9817,27 +11866,27 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw v1
 
-    .line 33
-    :cond_209
+    .line 36
+    :cond_2d4
     new-instance v1, Ljava/lang/IllegalArgumentException;
 
     const-string v2, "profile schema"
 
     invoke-direct {v1, v2}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
 
-    goto :goto_212
+    goto :goto_2dd
 
-    :goto_211
+    :goto_2dc
     throw v1
 
-    :goto_212
-    goto :goto_211
+    :goto_2dd
+    goto :goto_2dc
 .end method
 
 .method static acType(Ljava/lang/String;)I
     .registers 2
 
-    .line 64
+    .line 82
     const-string v0, "j1772"
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -9899,7 +11948,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 .method static auxiliary(IIII)I
     .registers 5
 
-    .line 94
+    .line 134
     if-ltz p0, :cond_2d
 
     const v0, 0xffff
@@ -9920,7 +11969,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     if-ge p3, v0, :cond_2d
 
-    .line 95
+    .line 135
     mul-int/lit8 p0, p0, 0x14
 
     mul-int/lit8 p1, p1, 0xa
@@ -9950,7 +11999,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw p0
 
-    .line 94
+    .line 134
     :cond_2d
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -9969,7 +12018,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
         }
     .end annotation
 
-    .line 79
+    .line 119
     const-string v0, "UTF-8"
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
@@ -10009,14 +12058,14 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 .method static calibrationFile(Ljava/lang/Object;)Ljava/io/File;
     .registers 3
 
-    .line 68
+    .line 86
     new-instance p0, Ljava/io/File;
 
     const-string v0, "/data/nemesis/epp/state"
 
     invoke-direct {p0, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
-    .line 69
+    .line 87
     invoke-virtual {p0}, Ljava/io/File;->isDirectory()Z
 
     move-result v0
@@ -10038,10 +12087,42 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
     return-object v0
 .end method
 
+.method static chargeFile(Ljava/lang/Object;)Ljava/io/File;
+    .registers 3
+
+    .line 91
+    new-instance p0, Ljava/io/File;
+
+    const-string v0, "/data/nemesis/epp/state"
+
+    invoke-direct {p0, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    .line 92
+    invoke-virtual {p0}, Ljava/io/File;->isDirectory()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_15
+
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "ev-charging.json"
+
+    invoke-direct {v0, p0, v1}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    goto :goto_16
+
+    :cond_15
+    const/4 v0, 0x0
+
+    :goto_16
+    return-object v0
+.end method
+
 .method static dcType(Ljava/lang/String;)I
     .registers 2
 
-    .line 62
+    .line 80
     const-string v0, "ccs1"
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -10113,6 +12194,56 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
     return p0
 .end method
 
+.method static elapsedNs()J
+    .registers 4
+
+    .line 108
+    :try_start_0
+    const-string v0, "android.os.SystemClock"
+
+    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+
+    move-result-object v0
+
+    const-string v1, "elapsedRealtimeNanos"
+
+    const/4 v2, 0x0
+
+    new-array v3, v2, [Ljava/lang/Class;
+
+    invoke-virtual {v0, v1, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+
+    move-result-object v0
+
+    new-array v1, v2, [Ljava/lang/Object;
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v2, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/lang/Long;
+
+    invoke-virtual {v0}, Ljava/lang/Long;->longValue()J
+
+    move-result-wide v0
+    :try_end_1c
+    .catchall {:try_start_0 .. :try_end_1c} :catchall_1d
+
+    return-wide v0
+
+    .line 109
+    :catchall_1d
+    move-exception v0
+
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+
+    move-result-wide v0
+
+    return-wide v0
+.end method
+
 .method static encode(IILjava/lang/String;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/Integer;Z)Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;
     .registers 25
     .annotation system Ldalvik/annotation/Throws;
@@ -10121,7 +12252,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
         }
     .end annotation
 
-    .line 139
+    .line 181
     move/from16 v0, p1
 
     const/16 v1, 0x9
@@ -10164,12 +12295,12 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     aput v2, v1, v10
 
-    .line 140
+    .line 182
     if-eqz p4, :cond_a5
 
     if-eqz p5, :cond_a5
 
-    .line 141
+    .line 183
     invoke-virtual/range {p4 .. p4}, Ljava/lang/Double;->doubleValue()D
 
     move-result-wide v11
@@ -10178,7 +12309,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result v13
 
-    .line 142
+    .line 184
     invoke-static {v11, v12}, Ljava/lang/Double;->isNaN(D)Z
 
     move-result v14
@@ -10209,7 +12340,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     if-ge v13, v14, :cond_9d
 
-    .line 143
+    .line 185
     const-wide v14, 0x408f400000000000L    # 1000.0
 
     mul-double v11, v11, v14
@@ -10253,7 +12384,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     aput v3, v1, v9
 
-    .line 144
+    .line 186
     if-lez v12, :cond_a5
 
     int-to-double v4, v13
@@ -10296,7 +12427,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     goto :goto_a5
 
-    .line 142
+    .line 184
     :cond_9d
     new-instance v0, Ljava/lang/IllegalArgumentException;
 
@@ -10306,7 +12437,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw v0
 
-    .line 146
+    .line 188
     :cond_a5
     :goto_a5
     new-instance v0, Lorg/json/JSONObject;
@@ -10315,7 +12446,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     invoke-direct {v0, v2}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
-    .line 147
+    .line 189
     const-string v2, "vehicle_auxiliary_power_w"
 
     const-string v3, "vehicle_parameters"
@@ -10357,7 +12488,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw v0
 
-    .line 148
+    .line 190
     :cond_d4
     :goto_d4
     new-instance v4, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;
@@ -10419,7 +12550,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 .method static fresh(JJ)Z
     .registers 7
 
-    .line 137
+    .line 179
     sub-long/2addr p2, p0
 
     const-wide/16 v0, 0x0
@@ -10457,7 +12588,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
         }
     .end annotation
 
-    .line 82
+    .line 122
     const-string v0, "recycle"
 
     const-string v1, "android.os.Parcel"
@@ -10472,7 +12603,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result-object v2
 
-    .line 83
+    .line 123
     iget-object v3, p0, Lorg/egmp/carplay/ev/app/VehicleSource;->binder:Ljava/lang/Object;
 
     const/4 v4, 0x0
@@ -10513,13 +12644,13 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     iput-object v3, p0, Lorg/egmp/carplay/ev/app/VehicleSource;->binder:Ljava/lang/Object;
 
-    .line 84
+    .line 124
     :cond_33
     iget-object v3, p0, Lorg/egmp/carplay/ev/app/VehicleSource;->binder:Ljava/lang/Object;
 
     if-eqz v3, :cond_10a
 
-    .line 85
+    .line 125
     new-array v3, v6, [Ljava/lang/Class;
 
     const-string v7, "obtain"
@@ -10546,7 +12677,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result-object v4
 
-    .line 87
+    .line 127
     :try_start_51
     const-string v7, "writeInterfaceToken"
 
@@ -10568,7 +12699,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     invoke-virtual {v7, v3, v8}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 88
+    .line 128
     if-eqz p2, :cond_7b
 
     const-string v7, "writeInt"
@@ -10589,7 +12720,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     invoke-virtual {v7, v3, v8}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 89
+    .line 129
     :cond_7b
     sget-object p2, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
@@ -10649,7 +12780,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     if-eqz p1, :cond_ea
 
-    .line 90
+    .line 130
     const-string p1, "readException"
 
     new-array p2, v6, [Ljava/lang/Class;
@@ -10684,7 +12815,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
     :try_end_d3
     .catchall {:try_start_51 .. :try_end_d3} :catchall_f2
 
-    .line 91
+    .line 131
     new-array p2, v6, [Ljava/lang/Class;
 
     invoke-virtual {v1, v0, p2}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
@@ -10705,10 +12836,10 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     invoke-virtual {p2, v4, v0}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 90
+    .line 130
     return p1
 
-    .line 89
+    .line 129
     :cond_ea
     :try_start_ea
     new-instance p1, Ljava/io/IOException;
@@ -10721,7 +12852,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
     :try_end_f2
     .catchall {:try_start_ea .. :try_end_f2} :catchall_f2
 
-    .line 91
+    .line 131
     :catchall_f2
     move-exception p1
 
@@ -10747,7 +12878,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw p1
 
-    .line 84
+    .line 124
     :cond_10a
     new-instance p1, Ljava/io/IOException;
 
@@ -10761,14 +12892,14 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 .method static holdAuxiliary(Ljava/lang/Integer;JIJ)Ljava/lang/Integer;
     .registers 8
 
-    .line 132
+    .line 174
     add-int/lit8 p3, p3, 0x32
 
     div-int/lit8 p3, p3, 0x64
 
     mul-int/lit8 p3, p3, 0x64
 
-    .line 133
+    .line 175
     if-nez p0, :cond_d
 
     invoke-static {p3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -10777,7 +12908,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     return-object p0
 
-    .line 134
+    .line 176
     :cond_d
     invoke-virtual {p0}, Ljava/lang/Integer;->intValue()I
 
@@ -10807,9 +12938,63 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     return-object p0
 
-    .line 135
+    .line 177
     :cond_2a
     return-object p0
+.end method
+
+.method private static pid()Ljava/lang/String;
+    .registers 4
+
+    .line 103
+    :try_start_0
+    const-string v0, "android.os.Process"
+
+    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+
+    move-result-object v0
+
+    const-string v1, "myPid"
+
+    const/4 v2, 0x0
+
+    new-array v3, v2, [Ljava/lang/Class;
+
+    invoke-virtual {v0, v1, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+
+    move-result-object v0
+
+    new-array v1, v2, [Ljava/lang/Object;
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v2, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    invoke-static {v0}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v0
+    :try_end_1a
+    .catchall {:try_start_0 .. :try_end_1a} :catchall_1b
+
+    return-object v0
+
+    .line 104
+    :catchall_1b
+    move-exception v0
+
+    const-class v0, Lorg/egmp/carplay/ev/app/VehicleSource;
+
+    invoke-static {v0}, Ljava/lang/System;->identityHashCode(Ljava/lang/Object;)I
+
+    move-result v0
+
+    invoke-static {v0}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
 .end method
 
 .method public static readFile(Ljava/lang/String;)Ljava/lang/String;
@@ -10820,12 +13005,12 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
         }
     .end annotation
 
-    .line 72
+    .line 112
     new-instance v0, Ljava/io/FileInputStream;
 
     invoke-direct {v0, p0}, Ljava/io/FileInputStream;-><init>(Ljava/lang/String;)V
 
-    .line 73
+    .line 113
     :try_start_5
     new-instance p0, Ljava/io/ByteArrayOutputStream;
 
@@ -10835,7 +13020,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     new-array v1, v1, [B
 
-    .line 74
+    .line 114
     :goto_e
     invoke-virtual {v0, v1}, Ljava/io/InputStream;->read([B)I
 
@@ -10870,7 +13055,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw p0
 
-    .line 75
+    .line 115
     :cond_2c
     new-instance v1, Ljava/lang/String;
 
@@ -10884,13 +13069,13 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
     :try_end_37
     .catchall {:try_start_5 .. :try_end_37} :catchall_3b
 
-    .line 76
+    .line 116
     invoke-virtual {v0}, Ljava/io/InputStream;->close()V
 
-    .line 75
+    .line 115
     return-object v1
 
-    .line 76
+    .line 116
     :catchall_3b
     move-exception p0
 
@@ -10905,10 +13090,115 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
     goto :goto_40
 .end method
 
+.method static writeAtomically(Ljava/io/File;Ljava/lang/String;)V
+    .registers 5
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .line 97
+    new-instance v0, Ljava/io/File;
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {p0}, Ljava/io/File;->getPath()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v2, "."
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-static {}, Lorg/egmp/carplay/ev/app/VehicleSource;->pid()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v2, ".tmp"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    .line 98
+    new-instance v1, Ljava/io/FileOutputStream;
+
+    invoke-direct {v1, v0}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+
+    .line 99
+    :try_start_2f
+    const-string v2, "UTF-8"
+
+    invoke-virtual {p1, v2}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
+
+    move-result-object p1
+
+    invoke-virtual {v1, p1}, Ljava/io/FileOutputStream;->write([B)V
+
+    invoke-virtual {v1}, Ljava/io/FileOutputStream;->getFD()Ljava/io/FileDescriptor;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/io/FileDescriptor;->sync()V
+    :try_end_3f
+    .catchall {:try_start_2f .. :try_end_3f} :catchall_54
+
+    invoke-virtual {v1}, Ljava/io/FileOutputStream;->close()V
+
+    .line 100
+    invoke-virtual {v0, p0}, Ljava/io/File;->renameTo(Ljava/io/File;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_49
+
+    .line 101
+    return-void
+
+    .line 100
+    :cond_49
+    invoke-virtual {v0}, Ljava/io/File;->delete()Z
+
+    new-instance p0, Ljava/io/IOException;
+
+    const-string p1, "rename"
+
+    invoke-direct {p0, p1}, Ljava/io/IOException;-><init>(Ljava/lang/String;)V
+
+    throw p0
+
+    .line 99
+    :catchall_54
+    move-exception p0
+
+    invoke-virtual {v1}, Ljava/io/FileOutputStream;->close()V
+
+    throw p0
+.end method
+
 
 # virtual methods
 .method public declared-synchronized poll()Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;
-    .registers 27
+    .registers 23
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/lang/Exception;
@@ -10919,10 +13209,10 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     monitor-enter p0
 
-    .line 98
+    .line 138
     nop
 
-    .line 100
+    .line 140
     const/4 v2, 0x2
 
     const/4 v3, 0x1
@@ -10936,7 +13226,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     if-nez v0, :cond_68
 
-    .line 101
+    .line 141
     iget-object v0, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->service:Ljava/lang/Object;
 
     invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
@@ -10961,7 +13251,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     check-cast v0, Ljava/lang/ClassLoader;
 
-    .line 102
+    .line 142
     const-string v6, "dalvik.system.PathClassLoader"
 
     invoke-static {v6}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
@@ -10996,14 +13286,14 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     check-cast v0, Ljava/lang/ClassLoader;
 
-    .line 103
+    .line 143
     const-string v6, "com.hkmc.telematics.hscan.tm_interface.TM_HSCANAdapter"
 
     invoke-virtual {v0, v6}, Ljava/lang/ClassLoader;->loadClass(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object v0
 
-    .line 104
+    .line 144
     const-string v6, "getDefaultAdapter"
 
     new-array v7, v3, [Ljava/lang/Class;
@@ -11032,7 +13322,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     iput-object v0, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->adapter:Ljava/lang/Object;
 
-    .line 106
+    .line 146
     :cond_68
     iget-object v0, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->adapter:Ljava/lang/Object;
 
@@ -11056,7 +13346,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result-object v0
 
-    .line 107
+    .line 147
     iget-object v6, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->adapter:Ljava/lang/Object;
 
     invoke-virtual {v6}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
@@ -11089,16 +13379,16 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result-object v6
 
-    .line 108
+    .line 148
     instance-of v7, v0, Ljava/lang/Number;
 
-    if-eqz v7, :cond_128
+    if-eqz v7, :cond_129
 
     instance-of v7, v6, Ljava/lang/Integer;
 
-    if-eqz v7, :cond_128
+    if-eqz v7, :cond_129
 
-    .line 109
+    .line 149
     check-cast v0, Ljava/lang/Number;
 
     invoke-virtual {v0}, Ljava/lang/Number;->doubleValue()D
@@ -11111,62 +13401,62 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result v0
 
-    .line 110
+    .line 150
     invoke-static {v7, v8}, Ljava/lang/Double;->isNaN(D)Z
 
     move-result v6
 
-    if-nez v6, :cond_120
+    if-nez v6, :cond_121
 
     invoke-static {v7, v8}, Ljava/lang/Double;->isInfinite(D)Z
 
     move-result v6
 
-    if-nez v6, :cond_120
+    if-nez v6, :cond_121
 
     const-wide/16 v9, 0x0
 
     cmpg-double v6, v7, v9
 
-    if-ltz v6, :cond_120
+    if-ltz v6, :cond_121
 
     const-wide/high16 v11, 0x4059000000000000L    # 100.0
 
     cmpl-double v6, v7, v11
 
-    if-gtz v6, :cond_120
+    if-gtz v6, :cond_121
 
-    if-ltz v0, :cond_120
+    if-ltz v0, :cond_121
 
     const/16 v6, 0x7d0
 
-    if-ge v0, v6, :cond_120
+    if-ge v0, v6, :cond_121
 
-    .line 111
+    .line 151
     invoke-static {v7, v8}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
 
     move-result-object v6
     :try_end_d4
-    .catch Ljava/lang/Exception; {:try_start_8 .. :try_end_d4} :catch_133
-    .catchall {:try_start_8 .. :try_end_d4} :catchall_130
+    .catch Ljava/lang/Exception; {:try_start_8 .. :try_end_d4} :catch_134
+    .catchall {:try_start_8 .. :try_end_d4} :catchall_131
 
     :try_start_d4
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v7
     :try_end_d8
-    .catch Ljava/lang/Exception; {:try_start_d4 .. :try_end_d8} :catch_11d
-    .catchall {:try_start_d4 .. :try_end_d8} :catchall_130
+    .catch Ljava/lang/Exception; {:try_start_d4 .. :try_end_d8} :catch_11e
+    .catchall {:try_start_d4 .. :try_end_d8} :catchall_131
 
     :try_start_d8
     invoke-static {}, Ljava/lang/System;->nanoTime()J
 
     move-result-wide v11
     :try_end_dc
-    .catch Ljava/lang/Exception; {:try_start_d8 .. :try_end_dc} :catch_11b
-    .catchall {:try_start_d8 .. :try_end_dc} :catchall_130
+    .catch Ljava/lang/Exception; {:try_start_d8 .. :try_end_dc} :catch_11c
+    .catchall {:try_start_d8 .. :try_end_dc} :catchall_131
 
-    .line 113
+    .line 153
     :try_start_dc
     iget-object v0, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->adapter:Ljava/lang/Object;
 
@@ -11200,7 +13490,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result-object v0
 
-    .line 114
+    .line 154
     check-cast v0, Ljava/lang/Number;
 
     invoke-virtual {v0}, Ljava/lang/Number;->doubleValue()D
@@ -11222,11 +13512,11 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
     move-result-object v0
     :try_end_113
     .catch Ljava/lang/Exception; {:try_start_dc .. :try_end_113} :catch_116
-    .catchall {:try_start_dc .. :try_end_113} :catchall_130
+    .catchall {:try_start_dc .. :try_end_113} :catchall_131
 
     goto :goto_115
 
-    .line 115
+    .line 155
     :cond_114
     move-object v0, v4
 
@@ -11238,27 +13528,31 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-object v0, v4
 
-    .line 116
+    .line 156
     :goto_118
-    move-object/from16 v17, v0
+    move-object v8, v7
 
-    goto :goto_13c
+    move-object v7, v6
 
-    :catch_11b
+    move-object v6, v0
+
+    goto :goto_13e
+
+    :catch_11c
     move-exception v0
 
-    goto :goto_136
+    goto :goto_137
 
-    :catch_11d
+    :catch_11e
     move-exception v0
 
     move-object v7, v4
 
-    goto :goto_136
+    goto :goto_137
 
-    .line 110
-    :cond_120
-    :try_start_120
+    .line 150
+    :cond_121
+    :try_start_121
     new-instance v0, Ljava/io/IOException;
 
     const-string v6, "HSCAN bounds"
@@ -11267,8 +13561,8 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     throw v0
 
-    .line 108
-    :cond_128
+    .line 148
+    :cond_129
     new-instance v0, Ljava/io/IOException;
 
     const-string v6, "HSCAN types"
@@ -11276,48 +13570,52 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
     invoke-direct {v0, v6}, Ljava/io/IOException;-><init>(Ljava/lang/String;)V
 
     throw v0
-    :try_end_130
-    .catch Ljava/lang/Exception; {:try_start_120 .. :try_end_130} :catch_133
-    .catchall {:try_start_120 .. :try_end_130} :catchall_130
+    :try_end_131
+    .catch Ljava/lang/Exception; {:try_start_121 .. :try_end_131} :catch_134
+    .catchall {:try_start_121 .. :try_end_131} :catchall_131
 
-    .line 97
-    :catchall_130
+    .line 137
+    :catchall_131
     move-exception v0
 
-    goto/16 :goto_202
+    goto/16 :goto_234
 
-    .line 116
-    :catch_133
+    .line 156
+    :catch_134
     move-exception v0
 
     move-object v6, v4
 
     move-object v7, v6
 
-    :goto_136
-    :try_start_136
+    :goto_137
+    :try_start_137
     iput-object v4, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->adapter:Ljava/lang/Object;
-    :try_end_138
-    .catchall {:try_start_136 .. :try_end_138} :catchall_130
+    :try_end_139
+    .catchall {:try_start_137 .. :try_end_139} :catchall_131
 
     const-wide/16 v11, 0x0
 
-    move-object/from16 v17, v4
+    move-object v8, v7
 
-    .line 118
-    :goto_13c
+    move-object v7, v6
+
+    move-object v6, v4
+
+    .line 158
+    :goto_13e
     const/16 v0, 0x1b
 
-    const/4 v8, -0x1
+    const/4 v9, -0x1
 
-    :try_start_13f
+    :try_start_141
     invoke-direct {v1, v0, v4}, Lorg/egmp/carplay/ev/app/VehicleSource;->hev(ILjava/lang/Integer;)I
 
     move-result v0
 
-    if-ne v0, v2, :cond_196
+    if-ne v0, v2, :cond_19b
 
-    .line 119
+    .line 159
     const/16 v0, 0x4f
 
     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -11330,17 +13628,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result v0
 
-    const/16 v9, 0x24
-
-    invoke-static {v9}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-
-    move-result-object v9
-
-    invoke-direct {v1, v2, v9}, Lorg/egmp/carplay/ev/app/VehicleSource;->hev(ILjava/lang/Integer;)I
-
-    move-result v9
-
-    const/16 v10, 0x33
+    const/16 v10, 0x24
 
     invoke-static {v10}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
@@ -11350,7 +13638,7 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result v10
 
-    const/16 v13, 0x43
+    const/16 v13, 0x33
 
     invoke-static {v13}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
@@ -11358,79 +13646,109 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     invoke-direct {v1, v2, v13}, Lorg/egmp/carplay/ev/app/VehicleSource;->hev(ILjava/lang/Integer;)I
 
+    move-result v13
+
+    const/16 v14, 0x43
+
+    invoke-static {v14}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v14
+
+    invoke-direct {v1, v2, v14}, Lorg/egmp/carplay/ev/app/VehicleSource;->hev(ILjava/lang/Integer;)I
+
     move-result v2
 
-    invoke-static {v0, v9, v10, v2}, Lorg/egmp/carplay/ev/app/VehicleSource;->auxiliary(IIII)I
+    invoke-static {v0, v10, v13, v2}, Lorg/egmp/carplay/ev/app/VehicleSource;->auxiliary(IIII)I
 
-    move-result v8
+    move-result v9
 
     invoke-static {}, Ljava/lang/System;->nanoTime()J
 
-    move-result-wide v9
+    move-result-wide v13
 
-    .line 120
+    .line 160
     iget-object v0, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->lastAuxiliary:Ljava/lang/Integer;
+    :try_end_17a
+    .catch Ljava/lang/Exception; {:try_start_141 .. :try_end_17a} :catch_1a6
+    .catchall {:try_start_141 .. :try_end_17a} :catchall_131
 
-    iget-wide v13, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->auxiliaryHeldNs:J
+    move-object v10, v6
 
-    move-object/from16 v18, v0
+    :try_start_17b
+    iget-wide v5, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->auxiliaryHeldNs:J
 
-    move-wide/from16 v19, v13
+    move-wide/from16 v20, v13
 
-    move/from16 v21, v8
+    move-object v14, v0
 
-    move-wide/from16 v22, v9
+    move-wide v15, v5
 
-    invoke-static/range {v18 .. v23}, Lorg/egmp/carplay/ev/app/VehicleSource;->holdAuxiliary(Ljava/lang/Integer;JIJ)Ljava/lang/Integer;
+    move/from16 v17, v9
+
+    move-wide/from16 v18, v20
+
+    invoke-static/range {v14 .. v19}, Lorg/egmp/carplay/ev/app/VehicleSource;->holdAuxiliary(Ljava/lang/Integer;JIJ)Ljava/lang/Integer;
 
     move-result-object v0
 
-    .line 121
-    iget-object v2, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->lastAuxiliary:Ljava/lang/Integer;
+    .line 161
+    iget-object v5, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->lastAuxiliary:Ljava/lang/Integer;
 
-    invoke-virtual {v0, v2}, Ljava/lang/Integer;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v0, v5}, Ljava/lang/Integer;->equals(Ljava/lang/Object;)Z
 
-    move-result v2
+    move-result v5
 
-    if-nez v2, :cond_192
+    if-nez v5, :cond_197
 
     iput-object v0, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->lastAuxiliary:Ljava/lang/Integer;
 
-    iput-wide v9, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->auxiliaryHeldNs:J
+    move-wide/from16 v5, v20
 
-    .line 122
-    :cond_192
+    iput-wide v5, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->auxiliaryHeldNs:J
+
+    .line 162
+    :cond_197
     nop
 
-    .line 123
-    const/16 v25, 0x1
+    .line 163
+    const/16 v20, 0x1
 
-    goto :goto_1a3
+    goto :goto_1ac
 
-    .line 118
-    :cond_196
+    .line 158
+    :cond_19b
+    move-object v10, v6
+
     new-instance v0, Ljava/io/IOException;
 
-    const-string v2, "CAN generation"
+    const-string v3, "CAN generation"
 
-    invoke-direct {v0, v2}, Ljava/io/IOException;-><init>(Ljava/lang/String;)V
+    invoke-direct {v0, v3}, Ljava/io/IOException;-><init>(Ljava/lang/String;)V
 
     throw v0
-    :try_end_19e
-    .catch Ljava/lang/Exception; {:try_start_13f .. :try_end_19e} :catch_19e
-    .catchall {:try_start_13f .. :try_end_19e} :catchall_130
+    :try_end_1a4
+    .catch Ljava/lang/Exception; {:try_start_17b .. :try_end_1a4} :catch_1a4
+    .catchall {:try_start_17b .. :try_end_1a4} :catchall_131
 
-    .line 123
-    :catch_19e
+    .line 163
+    :catch_1a4
     move-exception v0
 
-    :try_start_19f
+    goto :goto_1a8
+
+    :catch_1a6
+    move-exception v0
+
+    move-object v10, v6
+
+    :goto_1a8
+    :try_start_1a8
     iput-object v4, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->binder:Ljava/lang/Object;
 
-    const/16 v25, 0x0
+    const/16 v20, 0x0
 
-    .line 124
-    :goto_1a3
+    .line 164
+    :goto_1ac
     invoke-static {}, Ljava/lang/System;->nanoTime()J
 
     move-result-wide v2
@@ -11439,34 +13757,30 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result v0
 
-    if-nez v0, :cond_1b2
+    if-nez v0, :cond_1b8
 
-    move-object/from16 v22, v4
+    move-object v8, v4
 
-    move-object/from16 v23, v22
+    goto :goto_1b9
 
-    goto :goto_1b6
+    :cond_1b8
+    move-object v4, v7
 
-    :cond_1b2
-    move-object/from16 v22, v6
-
-    move-object/from16 v23, v7
-
-    .line 125
-    :goto_1b6
-    if-ltz v8, :cond_1bc
-
-    int-to-double v2, v8
-
+    .line 165
     :goto_1b9
+    if-ltz v9, :cond_1bf
+
+    int-to-double v2, v9
+
+    :goto_1bc
     move-wide/from16 v18, v2
 
-    goto :goto_1da
+    goto :goto_1dd
 
-    :cond_1bc
+    :cond_1bf
     iget-object v0, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->lastAuxiliary:Ljava/lang/Integer;
 
-    if-eqz v0, :cond_1c6
+    if-eqz v0, :cond_1c9
 
     invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
 
@@ -11474,9 +13788,9 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     int-to-double v2, v0
 
-    goto :goto_1b9
+    goto :goto_1bc
 
-    :cond_1c6
+    :cond_1c9
     new-instance v0, Lorg/json/JSONObject;
 
     iget-object v2, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->consumption:Ljava/lang/String;
@@ -11495,66 +13809,119 @@ N Lorg/egmp/carplay/ev/app/VehicleSource; org/egmp/carplay/ev/app/VehicleSource.
 
     move-result-wide v2
 
-    goto :goto_1b9
+    goto :goto_1bc
 
-    .line 126
-    :goto_1da
-    iget-object v13, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->calibration:Lorg/egmp/carplay/ev/app/Calibration;
-
+    .line 166
+    :goto_1dd
     invoke-static {}, Ljava/lang/System;->nanoTime()J
 
     move-result-wide v14
 
-    move-object/from16 v16, v22
+    .line 167
+    iget-object v13, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->calibration:Lorg/egmp/carplay/ev/app/Calibration;
+
+    move-object/from16 v16, v4
+
+    move-object/from16 v17, v10
 
     invoke-virtual/range {v13 .. v19}, Lorg/egmp/carplay/ev/app/Calibration;->observe(JLjava/lang/Double;Ljava/lang/Double;D)Ljava/lang/String;
 
     move-result-object v0
 
-    .line 127
-    iget v2, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->minWh:I
+    iget-object v13, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->chargeCurve:Lorg/egmp/carplay/ev/app/ChargeCurve;
 
-    iget v3, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->maxWh:I
+    invoke-static {}, Lorg/egmp/carplay/ev/app/VehicleSource;->elapsedNs()J
 
-    iget-object v4, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->charging:Ljava/lang/String;
+    move-result-wide v14
 
-    iget-object v5, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->consumption:Ljava/lang/String;
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
-    iget-object v6, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->lastAuxiliary:Ljava/lang/Integer;
+    move-result-wide v16
 
-    move/from16 v18, v2
+    move-object/from16 v18, v4
 
-    move/from16 v19, v3
+    move-object/from16 v19, v10
 
-    move-object/from16 v20, v4
+    invoke-virtual/range {v13 .. v19}, Lorg/egmp/carplay/ev/app/ChargeCurve;->observe(JJLjava/lang/Double;Ljava/lang/Double;)Ljava/lang/String;
 
-    move-object/from16 v21, v5
+    move-result-object v2
 
-    move-object/from16 v24, v6
+    .line 168
+    if-eqz v2, :cond_21a
 
-    invoke-static/range {v18 .. v25}, Lorg/egmp/carplay/ev/app/VehicleSource;->encode(IILjava/lang/String;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/Integer;Z)Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;
+    if-nez v0, :cond_203
+
+    move-object v0, v2
+
+    goto :goto_21a
+
+    :cond_203
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v3, "; "
+
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    .line 169
+    :cond_21a
+    :goto_21a
+    iget v13, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->minWh:I
+
+    iget v14, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->maxWh:I
+
+    iget-object v15, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->charging:Ljava/lang/String;
+
+    iget-object v2, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->consumption:Ljava/lang/String;
+
+    iget-object v3, v1, Lorg/egmp/carplay/ev/app/VehicleSource;->lastAuxiliary:Ljava/lang/Integer;
+
+    move-object/from16 v16, v2
+
+    move-object/from16 v17, v4
+
+    move-object/from16 v18, v8
+
+    move-object/from16 v19, v3
+
+    invoke-static/range {v13 .. v20}, Lorg/egmp/carplay/ev/app/VehicleSource;->encode(IILjava/lang/String;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/Integer;Z)Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;
 
     move-result-object v2
 
     iput-object v0, v2, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->note:Ljava/lang/String;
-    :try_end_200
-    .catchall {:try_start_19f .. :try_end_200} :catchall_130
+    :try_end_232
+    .catchall {:try_start_1a8 .. :try_end_232} :catchall_131
 
     monitor-exit p0
 
     return-object v2
 
-    .line 97
-    :goto_202
+    .line 137
+    :goto_234
     monitor-exit p0
 
-    goto :goto_205
+    goto :goto_237
 
-    :goto_204
+    :goto_236
     throw v0
 
-    :goto_205
-    goto :goto_204
+    :goto_237
+    goto :goto_236
 .end method
 
 D Lcom/google/android/projection/protocol/SensorSource;
@@ -11767,8 +14134,13 @@ R Ljava/lang/Integer; doubleValue()D
 R Ljava/lang/Integer; equals(Ljava/lang/Object;)Z
 R Ljava/lang/Integer; intValue()I
 R Ljava/lang/Integer; valueOf(I)Ljava/lang/Integer;
+R Ljava/lang/Long; longValue()J
+R Ljava/lang/Math; abs(D)D
 R Ljava/lang/Math; abs(I)I
+R Ljava/lang/Math; abs(J)J
+R Ljava/lang/Math; floor(D)D
 R Ljava/lang/Math; max(DD)D
+R Ljava/lang/Math; max(II)I
 R Ljava/lang/Math; min(DD)D
 R Ljava/lang/Math; min(II)I
 R Ljava/lang/Math; round(D)J
@@ -11778,6 +14150,7 @@ R Ljava/lang/Object; <init>()V
 R Ljava/lang/Object; getClass()Ljava/lang/Class;
 R Ljava/lang/String; <init>([BLjava/lang/String;)V
 R Ljava/lang/String; contains(Ljava/lang/CharSequence;)Z
+R Ljava/lang/String; endsWith(Ljava/lang/String;)Z
 R Ljava/lang/String; equals(Ljava/lang/Object;)Z
 R Ljava/lang/String; format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 R Ljava/lang/String; getBytes(Ljava/lang/String;)[B
@@ -11793,6 +14166,8 @@ R Ljava/lang/String; toLowerCase()Ljava/lang/String;
 R Ljava/lang/String; toUpperCase()Ljava/lang/String;
 R Ljava/lang/String; toUpperCase(Ljava/util/Locale;)Ljava/lang/String;
 R Ljava/lang/String; trim()Ljava/lang/String;
+R Ljava/lang/String; valueOf(I)Ljava/lang/String;
+R Ljava/lang/String; valueOf(Ljava/lang/Object;)Ljava/lang/String;
 R Ljava/lang/StringBuilder; <init>()V
 R Ljava/lang/StringBuilder; <init>(Ljava/lang/String;)V
 R Ljava/lang/StringBuilder; append(D)Ljava/lang/StringBuilder;
@@ -11800,7 +14175,11 @@ R Ljava/lang/StringBuilder; append(I)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; append(J)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+R Ljava/lang/StringBuilder; length()I
 R Ljava/lang/StringBuilder; toString()Ljava/lang/String;
+R Ljava/lang/System; arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+R Ljava/lang/System; currentTimeMillis()J
+R Ljava/lang/System; identityHashCode(Ljava/lang/Object;)I
 R Ljava/lang/System; nanoTime()J
 R Ljava/lang/Thread; <init>(Ljava/lang/Runnable;Ljava/lang/String;)V
 R Ljava/lang/Thread; <init>(Ljava/lang/String;)V
@@ -11853,6 +14232,43 @@ R Lorg/egmp/carplay/ev/app/Calibration; startSoc:Ljava/lang/Double;
 R Lorg/egmp/carplay/ev/app/Calibration; table:Ljava/lang/String;
 R Lorg/egmp/carplay/ev/app/Calibration; target()[D
 R Lorg/egmp/carplay/ev/app/Calibration; wh:D
+R Lorg/egmp/carplay/ev/app/ChargeCurve; <init>(Ljava/io/File;DDD)V
+R Lorg/egmp/carplay/ev/app/ChargeCurve; active:Z
+R Lorg/egmp/carplay/ev/app/ChargeCurve; band(D)I
+R Lorg/egmp/carplay/ev/app/ChargeCurve; bestW:[D
+R Lorg/egmp/carplay/ev/app/ChargeCurve; capacityWh:D
+R Lorg/egmp/carplay/ev/app/ChargeCurve; confirmed(I)Z
+R Lorg/egmp/carplay/ev/app/ChargeCurve; count:[I
+R Lorg/egmp/carplay/ev/app/ChargeCurve; counted:[Z
+R Lorg/egmp/carplay/ev/app/ChargeCurve; curve([D[D)[[D
+R Lorg/egmp/carplay/ev/app/ChargeCurve; dirty:Z
+R Lorg/egmp/carplay/ev/app/ChargeCurve; edgeNs:[J
+R Lorg/egmp/carplay/ev/app/ChargeCurve; edgeSoc:[D
+R Lorg/egmp/carplay/ev/app/ChargeCurve; file:Ljava/io/File;
+R Lorg/egmp/carplay/ev/app/ChargeCurve; firstBand:I
+R Lorg/egmp/carplay/ev/app/ChargeCurve; flush(Z)Ljava/lang/String;
+R Lorg/egmp/carplay/ev/app/ChargeCurve; held(I)Z
+R Lorg/egmp/carplay/ev/app/ChargeCurve; interp([D[DD)D
+R Lorg/egmp/carplay/ev/app/ChargeCurve; lastBand:I
+R Lorg/egmp/carplay/ev/app/ChargeCurve; lastSession:[J
+R Lorg/egmp/carplay/ev/app/ChargeCurve; learnedBands()I
+R Lorg/egmp/carplay/ev/app/ChargeCurve; load(Ljava/io/File;DDD)Lorg/egmp/carplay/ev/app/ChargeCurve;
+R Lorg/egmp/carplay/ev/app/ChargeCurve; maxW:D
+R Lorg/egmp/carplay/ev/app/ChargeCurve; minW:D
+R Lorg/egmp/carplay/ev/app/ChargeCurve; n:I
+R Lorg/egmp/carplay/ev/app/ChargeCurve; observe(JJLjava/lang/Double;Ljava/lang/Double;)Ljava/lang/String;
+R Lorg/egmp/carplay/ev/app/ChargeCurve; prevNs:J
+R Lorg/egmp/carplay/ev/app/ChargeCurve; prevSoc:Ljava/lang/Double;
+R Lorg/egmp/carplay/ev/app/ChargeCurve; profileE:[D
+R Lorg/egmp/carplay/ev/app/ChargeCurve; profileW:[D
+R Lorg/egmp/carplay/ev/app/ChargeCurve; read()V
+R Lorg/egmp/carplay/ev/app/ChargeCurve; restart()Ljava/lang/String;
+R Lorg/egmp/carplay/ev/app/ChargeCurve; save()V
+R Lorg/egmp/carplay/ev/app/ChargeCurve; savedNs:J
+R Lorg/egmp/carplay/ev/app/ChargeCurve; sessionMs:J
+R Lorg/egmp/carplay/ev/app/ChargeCurve; sessions:[I
+R Lorg/egmp/carplay/ev/app/ChargeCurve; startOdo:Ljava/lang/Double;
+R Lorg/egmp/carplay/ev/app/ChargeCurve; sumW:[D
 R Lorg/egmp/carplay/ev/app/RoadModel; driveLoss(DD)D
 R Lorg/egmp/carplay/ev/app/RoadModel; factor(D)D
 R Lorg/egmp/carplay/ev/app/RoadModel; packLoss(D)D
@@ -11875,35 +14291,43 @@ R Lorg/egmp/carplay/ev/app/VehicleSource; binder:Ljava/lang/Object;
 R Lorg/egmp/carplay/ev/app/VehicleSource; bounded(Ljava/lang/String;)[B
 R Lorg/egmp/carplay/ev/app/VehicleSource; calibration:Lorg/egmp/carplay/ev/app/Calibration;
 R Lorg/egmp/carplay/ev/app/VehicleSource; calibrationFile(Ljava/lang/Object;)Ljava/io/File;
+R Lorg/egmp/carplay/ev/app/VehicleSource; chargeCurve:Lorg/egmp/carplay/ev/app/ChargeCurve;
+R Lorg/egmp/carplay/ev/app/VehicleSource; chargeFile(Ljava/lang/Object;)Ljava/io/File;
 R Lorg/egmp/carplay/ev/app/VehicleSource; charging:Ljava/lang/String;
 R Lorg/egmp/carplay/ev/app/VehicleSource; consumption:Ljava/lang/String;
 R Lorg/egmp/carplay/ev/app/VehicleSource; dcType(Ljava/lang/String;)I
 R Lorg/egmp/carplay/ev/app/VehicleSource; dcType:I
 R Lorg/egmp/carplay/ev/app/VehicleSource; dcW:I
 R Lorg/egmp/carplay/ev/app/VehicleSource; displayName:Ljava/lang/String;
+R Lorg/egmp/carplay/ev/app/VehicleSource; elapsedNs()J
 R Lorg/egmp/carplay/ev/app/VehicleSource; encode(IILjava/lang/String;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/Integer;Z)Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;
 R Lorg/egmp/carplay/ev/app/VehicleSource; fresh(JJ)Z
 R Lorg/egmp/carplay/ev/app/VehicleSource; hev(ILjava/lang/Integer;)I
 R Lorg/egmp/carplay/ev/app/VehicleSource; highScale:D
 R Lorg/egmp/carplay/ev/app/VehicleSource; holdAuxiliary(Ljava/lang/Integer;JIJ)Ljava/lang/Integer;
 R Lorg/egmp/carplay/ev/app/VehicleSource; lastAuxiliary:Ljava/lang/Integer;
+R Lorg/egmp/carplay/ev/app/VehicleSource; learnedChargeBands:I
 R Lorg/egmp/carplay/ev/app/VehicleSource; lowScale:D
 R Lorg/egmp/carplay/ev/app/VehicleSource; maxWh:I
 R Lorg/egmp/carplay/ev/app/VehicleSource; minWh:I
+R Lorg/egmp/carplay/ev/app/VehicleSource; pid()Ljava/lang/String;
 R Lorg/egmp/carplay/ev/app/VehicleSource; poll()Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;
 R Lorg/egmp/carplay/ev/app/VehicleSource; readFile(Ljava/lang/String;)Ljava/lang/String;
 R Lorg/egmp/carplay/ev/app/VehicleSource; roadScale:D
 R Lorg/egmp/carplay/ev/app/VehicleSource; roadWhPerM:D
 R Lorg/egmp/carplay/ev/app/VehicleSource; service:Ljava/lang/Object;
+R Lorg/egmp/carplay/ev/app/VehicleSource; writeAtomically(Ljava/io/File;Ljava/lang/String;)V
 R Lorg/json/JSONArray; <init>()V
 R Lorg/json/JSONArray; getDouble(I)D
 R Lorg/json/JSONArray; getInt(I)I
 R Lorg/json/JSONArray; getJSONObject(I)Lorg/json/JSONObject;
+R Lorg/json/JSONArray; getLong(I)J
 R Lorg/json/JSONArray; length()I
 R Lorg/json/JSONArray; put(D)Lorg/json/JSONArray;
 R Lorg/json/JSONArray; put(I)Lorg/json/JSONArray;
 R Lorg/json/JSONArray; put(ID)Lorg/json/JSONArray;
 R Lorg/json/JSONArray; put(II)Lorg/json/JSONArray;
+R Lorg/json/JSONArray; put(J)Lorg/json/JSONArray;
 R Lorg/json/JSONObject; <init>()V
 R Lorg/json/JSONObject; <init>(Ljava/lang/String;)V
 R Lorg/json/JSONObject; getDouble(Ljava/lang/String;)D

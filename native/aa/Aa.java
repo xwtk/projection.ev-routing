@@ -260,6 +260,7 @@ public final class Aa {
                 }
                 VehicleSource v = new VehicleSource(c, profile);
                 m.log("Android Auto: consumption scale at 110 km/h " + v.roadScale + (v.roadScale == 1 ? " (the model's table; learning)" : " (learned from driving)"));
+                m.log("Android Auto: DC charging curve: " + v.learnedChargeBands + " of 20 bands learned from charging, the rest the profile's");
                 byte[] last = null;
                 long at = 0;
                 while (!over()) {
