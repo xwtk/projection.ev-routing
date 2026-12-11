@@ -120,6 +120,26 @@ session reads 78.59 kWh, above the pack's own 77.4 kWh gross.
 from the charger and multiplies by an assumed 90 % charging efficiency. The measurement above is
 charger-to-pack on this car, on a Level 2 charge: 86.8 %, and a floor.
 
+**The 10 December charge gives the same figure without the floor, and splits it.** A second matched
+Level 2 charge took the car from 58 % to 100 % display:
+
+| measured where | kWh | efficiency |
+|---|---|---|
+| wall (the charger's own meter) | 35.0396 | |
+| the car's `Cumulative Energy Charged` (6,359.1 -> 6,393.1) | 34.0 | **97.0 %** |
+| into the pack (BMS energy, 39,064 -> 70,622 Wh) | 31.558 | **92.8 %** |
+| wall to pack | | **90.1 %** |
+
+The counter lands between the two because it reads at the **onboard charger's DC output** - after the
+OBC's own loss, before the cable, contactor and pack losses. (Its own Ah agrees with its kWh at ~740 V,
+which is pack voltage, so it is an electrical measurement rather than a nominal one.) That is also why
+it must not be used for capacity: 34.0 kWh over a 42 % span reads as 81 kWh, where the pack exposes
+70.6.
+
+So the assumed 90 % resolves into two stages, and the total lands on 90.1 %. **If EPA's results are
+energy from the wall, 90 % is right. If they are energy at the OBC's output, the figure should be
+92.8 %.**
+
 ## What these figures are not comparable to
 
 The fitted steady-speed bands measured on the same car (184, 148, 157, 188, 172, 182, 187, 212, 243
