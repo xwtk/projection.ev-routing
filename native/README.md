@@ -45,6 +45,10 @@ car's table (`Profile.Tables`, see `ev/tables/README.md`): slow driving (45 km/h
 above), linear between, so easy city driving can't make the highway look cheap. CarPlay applies them to all ten values;
 Android Auto takes the table at 110 km/h with the scale there. Neither goes more than 15 % below the table.
 
+Like CarPlay, Android Auto starts from `/data/nemesis/epp/state/ev-car` (the BMS's capacity, then the engine type) until the
+BMS answers after a boot (`Car.withSaved`); with no engine type from HSCAN or the file, only an EV head unit's build code makes it electric. Google Maps only takes the energy model on a connection the head unit offered it on,
+so on the very first boot, before the BMS has ever answered, it comes with the next connection.
+
 `ChargeCurve` learns the DC charging curve, in `/data/nemesis/epp/state/ev-charging.json`. It sees a session only while a
 phone's maps are fed (CarPlay subscribed, or an Android Auto session), with the car parked (odometer still) and the charge
 rising faster than AC (25 kW and over, up to the DC port's power plus 20 %). At each 0.5 % step a window reaches back at
