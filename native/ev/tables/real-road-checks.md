@@ -53,3 +53,77 @@ local driving at a spread of steady speeds, Drivetrain against the table, is wha
 Measured on the car: Kia Connect's trip report (per-trip Drivetrain, Climate, Accessories, Battery
 care, Regeneration and distance), the seconds-resolution BMS log the head unit writes, and the home
 charger's per-session energy. EVKX is public. Nothing is taken from another project's data.
+
+## The car's own DC taper (10 Dec)
+
+Filtering the head unit's EV logs for `fast_charging_raw == 1` gives 8 real DC sessions, 333.9 kWh
+battery-side in total, all on 27-29 Nov. No adapter, app export or network account was needed.
+
+Best 60-second window per band, which is the closest a session comes to the car's capability:
+
+| SoC | best 60 s | station |
+|---|---|---|
+| 0-10 % | 79 kW | Phillips 66 (ramp-up) |
+| 10-20 % | 187 | Meridian MS |
+| 20-30 % | 204 | Meridian MS |
+| 30-40 % | 209 | EA 10:29 |
+| 40-50 % | 209 | EA 10:29 |
+| 50-60 % | 207 | EA 10:29 |
+| 60-70 % | 164 | EA 10:29 |
+| 70-80 % | 145 | EA 17:51 |
+| 80-90 % | 112 | iONNA |
+| 90-100 % | 44 | unnamed, 27 Nov |
+
+The eight sessions, energy from the log's own battery-side column:
+
+| SoC | minutes | kWh | average kW |
+|---|---|---|---|
+| 36.5 -> 92.0 | 35.7 | 40.86 | 69 |
+| 32.0 -> 85.5 | 20.4 | 38.82 | 114 |
+| 13.0 -> 80.0 | 18.7 | 47.32 | 152 |
+| 18.0 -> 80.5 | 23.8 | 44.09 | 111 |
+| 12.5 -> 63.0 | 14.7 | 34.99 | 143 |
+| 21.5 -> 80.0 | 16.3 | 41.87 | 154 |
+| 32.0 -> 80.5 | 15.5 | 34.66 | 134 |
+| 7.0 -> 80.0 | 27.8 | 51.34 | 111 |
+
+Single samples are not usable. The logged energy column is coarse, so the same levels recur across
+sessions and across different stations, and one 5-second power figure carries roughly 50 kW of step.
+One sample in 2,074 reads 251 kW and only two pass 235. Sustained 30-second peaks top out at
+209-215 kW, and the owner has read 242 kW on the display.
+
+This is the spread `ChargeCurve`'s best-session rule exists for: the same car averaged 111, 114, 134,
+143, 152 and 154 kW over six sessions in three days at overlapping state of charge, and it was the
+stations doing it.
+
+## Capacity and charging efficiency, from one matched charge
+
+The home charger's export and the EV logs overlap, so one charge can be read from both ends:
+
+| | |
+|---|---|
+| charger delivered, 29 Nov 01:37 session | **52.959 kWh AC** |
+| BMS energy into the pack | **45,942 Wh** |
+| display SoC span | **65.0 %** |
+| AC efficiency | **86.8 %** |
+| exposed window | **70.7 kWh**, or 709 Wh/% |
+
+709 Wh/% is the same figure the 81 BMS-versus-SoC level pairs give, and 70.7 kWh agrees with the DC
+session energies (70.6 kWh). Three methods land at 70.6-70.7 kWh while the nameplate is 74 kWh, so
+about 3.3 kWh looks like reserve rather than degradation.
+
+Both figures are floors. With the car plugged in, a remote start draws from the wall rather than the
+pack, so the charger's number can only overstate what the battery took. That is also why one 2025
+session reads 78.59 kWh, above the pack's own 77.4 kWh gross.
+
+**This bears on the question the tables' README leaves open.** It takes EPA's results to be energy
+from the charger and multiplies by an assumed 90 % charging efficiency. The measurement above is
+charger-to-pack on this car, on a Level 2 charge: 86.8 %, and a floor.
+
+## What these figures are not comparable to
+
+The fitted steady-speed bands measured on the same car (184, 148, 157, 188, 172, 182, 187, 212, 243
+Wh/km from 25-30 up to 120-130 km/h) are **total** consumption, climate and auxiliaries included, so
+they are not comparable to `Tables.WH_PER_M`, which excludes both. At 50 km/h they read about 35
+Wh/km above the table, which is roughly the climate and accessory draw Kia's own trip report shows
+over the same drives. Drivetrain is the comparable column, and it is what the checks above use.
