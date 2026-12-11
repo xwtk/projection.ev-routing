@@ -147,3 +147,33 @@ Wh/km from 25-30 up to 120-130 km/h) are **total** consumption, climate and auxi
 they are not comparable to `Tables.WH_PER_M`, which excludes both. At 50 km/h they read about 35
 Wh/km above the table, which is roughly the climate and accessory draw Kia's own trip report shows
 over the same drives. Drivetrain is the comparable column, and it is what the checks above use.
+
+## Measured consumption, in the comparable column
+
+Kia's trip report gives per-trip Drivetrain energy, which is the quantity the tables model. Two
+aggregates, and one warning about using single trips for this.
+
+**28 Nov, the drive home.** Nine legs, 1,687 km, average 101 km/h, drivetrain 276,560 Wh, so
+**163.9 Wh/km**. The table gives 178-200 over 100-110 km/h, so the car reads about 10 % below it.
+That day ran westward from North Carolina to Texas, a net descent, and the altitude terms carry it,
+so part of that gap is the route rather than the table.
+
+| leg | km | km/h | Wh/km |
+|---|---|---|---|
+| 06:39 | 175.0 | 101 | 191.7 |
+| 08:55 | 253.0 | 103 | 134.0 |
+| 11:48 | 222.0 | 103 | 150.7 |
+| 13:36 | 257.0 | 101 | 137.6 |
+| 16:25 | 151.0 | 108 | 186.9 |
+| 18:27 | 178.0 | 109 | 185.8 |
+| 20:27 | 186.0 | 108 | 177.1 |
+| 22:27 | 58.0 | 103 | 194.2 |
+| 23:27 | 207.0 | 108 | 168.0 |
+
+**Local driving.** Eight legs between 23 and 27 Nov and 9 Dec, all 43-55 km/h, averaging
+**128 Wh/km** against the table's 112-122 at 45-60 km/h, so the car reads about 9 % above it.
+
+**Do not use single trips for this.** The nine legs above average 164 Wh/km but range from 134 to
+194 at the same 101-109 km/h, and the 9 Dec pair is the same 12.43 mi route in each direction at
+89.7 and 139.0 Wh/km. Elevation, wind and traffic move one leg by a fifth either way, which is more
+than the difference being looked for. The aggregates are the smallest window that holds still.
