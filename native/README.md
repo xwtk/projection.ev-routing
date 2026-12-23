@@ -17,7 +17,7 @@ the CarPlay theme is only named while `carplay_ultra=1`.
 `tools/addons/livepatch`. Besides the cave it adds two zeroed data words to libiap2session (the slots) and makes the dead
 second 0x5202 entry of `iAP2CtlHandleMsgFuncList` the 0x4300 (CarPlayAvailability) entry, which calls slot 1.
 `files/libcarplayev.so` finds the cave by the patched function's branch and its header (24 bytes before it, version 4), and
-sets the slots: 0 its packet builder (`configure`), 1 its 0x4300 handler (`startSession`), 2 its handler of the RouteGuidanceUpdate
+sets the slots: 0 its packet builder (`configure`), 1 its 0x4300 handler (`startSession`, wireless only: on USB the phone starts CarPlay itself), 2 its handler of the RouteGuidanceUpdate
 parameters the stock parser skips (`precondition`, `lib/rg.c`); `shutdown` clears all three. It
 changes nothing else in libiap2session (no `mprotect`). The header also gives what livepatch read from the stock code: the
 control session's mutex (`iAP2ControlVehicleStatusUpdatesAfterStart`) and the session handle in a session
