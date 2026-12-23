@@ -39,14 +39,21 @@ static void *wireless_value(u16 id,u16 type,u16 *n,void *key,int *more){
  * sends 0x4300 the car answers with the 0x4301 message Java encoded (Wi-Fi, AirPlay identity, theme
  * asset). The stock stack knows neither message: bin/livepatch made the dead duplicate 0x5202 entry
  * of iAP2CtlHandleMsgFuncList (the dispatcher stops at the first 0x5202) the 0x4300 entry, which
- * calls slot 1, and the reply goes out below SendCmd, whose supported-message check would refuse 0x4301. */
+ * calls slot 1, and the reply goes out below SendCmd, whose supported-message check would refuse 0x4301.
+ * Wireless only: the message carries the car's Wi-Fi, and in the car's logs a phone on the cable that was sent it
+ * never opened a session. On USB the identification stays the OEM's (neither message listed) and an offer isn't
+ * answered, so the phone starts CarPlay itself. On USB means the identification has the USB host transport group:
+ * the app adds it for USB connections only, and the stock code sets all used flags anew for each connection (the
+ * wireless group's flag doesn't tell: the OEM can set it on USB too). */
+#define USB_GROUP 16
 #define START_MAX 512
 #define AVAILABILITY 0x4300
 typedef struct {u32 name,id,label,arg,notify,reply;} Handler;
 typedef int (*Blob)(unsigned char *,int,u32,u32,u32);
 static unsigned char start_msg[START_MAX];
 static u32 start_len,start_offers,start_sent,start_offer_len;
-static int start_last=1;
+static int start_last=1;   /* the last send, or why there was none: -1 not armed, -2 -3 no memory, -4 on USB */
+static int start_usb;
 static unsigned char start_offer[64];
 static Blob stock_blob;
 static void *(*packet_create)(u32,u32);
@@ -60,6 +67,7 @@ static u32 start_notify(u32 link,u32 session,const unsigned char *params,u32 n){
     start_offer_len=n;__atomic_add_fetch(&start_offers,1,__ATOMIC_RELEASE);
     u32 len=__atomic_load_n(&start_len,__ATOMIC_ACQUIRE);
     if(!len){start_last=-1;return 0;}
+    if(__atomic_load_n(&start_usb,__ATOMIC_ACQUIRE)){start_last=-4;return 0;}
     void *packet=packet_create(link,session);
     if(!packet){start_last=-2;return 0;}
     unsigned char *buf=session_malloc(len,"carplayev",1);
@@ -148,9 +156,11 @@ static u32 identity_builder(u32 handle,u32 session,u32 a,u32 b,u32 command,void 
     if(!__atomic_load_n(&configured,__ATOMIC_ACQUIRE) || command!=0x1d01 || table!=root_table || count!=24)
         return raw_builder(handle,session,a,b,command,table,count,name,lookup);
     if(api.lock(&identity_mutex))return 0;
+    int usb=0;for(u32 i=0;i<24;i++)if(root_table[i].id==USB_GROUP && root_table[i].used)usb=1;
+    __atomic_store_n(&start_usb,usb,__ATOMIC_RELEASE);
     Param root[24];for(u32 i=0;i<24;i++){
         root[i]=root_table[i];
-        if((root[i].id==6 || root[i].id==7) && root[i].length && __atomic_load_n(&start_len,__ATOMIC_ACQUIRE)){
+        if((root[i].id==6 || root[i].id==7) && root[i].length && !usb && __atomic_load_n(&start_len,__ATOMIC_ACQUIRE)){
             stock_blob=(Blob)root[i].length;root[i].length=(u32)start_blob;
         }
         else if(root[i].id==20 || root[i].id==21){root[i].used=1;root[i].children=(u32)identity_children;}
