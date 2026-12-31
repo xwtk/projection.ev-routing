@@ -7,13 +7,13 @@ typedef unsigned short u16;
 typedef void *(*Lookup)(u16,u16,u16 *,void *,int *);
 typedef u32 (*Builder)(u32,u32,u32,u32,u32,void *,u32,const char *,Lookup);
 typedef struct {u16 used,id,type,pad;u32 init,length,done,children;} Param;
-typedef struct {u32 min_wh,max_wh,current_wh,soc_e3,range_km,warning,full_range_km,has_live,has_full;} Sample;
+typedef struct {u32 min_wh,max_wh,current_wh,soc_e3,range_km,warning,full_range_km,has_live,has_full,charging,has_charging;} Sample;
 #define MAX_ORIGINAL 24
-#define NEW_COUNT 7
+#define NEW_COUNT 8
 #define MAX_JSON 8192
 #define CONTEXTS 2
-static const u16 ids[NEW_COUNT]={21,22,23,24,26,27,30};
-static const u16 types[NEW_COUNT]={6,6,6,6,10,10,5};
+static const u16 ids[NEW_COUNT]={21,22,23,24,25,26,27,30};
+static const u16 types[NEW_COUNT]={6,6,6,6,9,10,10,5};
 typedef struct {
     void *key; const Param *original;u32 original_count;Lookup old;Builder builder;
     Param table[MAX_ORIGINAL+NEW_COUNT];
@@ -55,18 +55,19 @@ int ev_update(u32 slot,const Sample *v,const char *charge,u32 charge_len,const c
     if(v->has_live>1 || v->has_full>1 || (!v->has_live && v->has_full) || v->min_wh>v->max_wh || !v->max_wh)return -2;
     if(v->has_live && (v->soc_e3>100000 || v->range_km>=2000 || v->warning>1 || v->current_wh<v->min_wh || v->current_wh>v->max_wh))return -2;
     if(v->has_full && v->full_range_km>=2000)return -2;
+    if(v->charging>1 || v->has_charging>1)return -2;
     if(!string_ok(charge,charge_len) || !string_ok(consumption,consumption_len))return -3;
     /* Validate before changing anything. The production caller must hold the session lock. */
     State *s=&states[slot];copy(s->charge,charge,charge_len);s->charge[charge_len]=0;
     copy(s->consumption,consumption,consumption_len);s->consumption[consumption_len]=0;
-    s->values[0]=v->min_wh;s->values[1]=v->current_wh;s->values[2]=v->max_wh;s->values[3]=v->soc_e3;s->values[6]=v->full_range_km;
+    s->values[0]=v->min_wh;s->values[1]=v->current_wh;s->values[2]=v->max_wh;s->values[3]=v->soc_e3;s->values[4]=v->charging;s->values[7]=v->full_range_km;
     s->legacy[0]=s->legacy[2]=v->range_km;s->legacy[1]=s->legacy[3]=v->warning;
     for(u32 i=0;i<s->original_count;i++){
         Param *p=&s->table[i];if(own_legacy(p->id)>=0)p->used=(u16)v->has_live;
         /* Stock RangeElectric entry is Boolean; EV ranges require Uint16. Scoped to the owned table. */
         if(p->id==11)p->type=5;
     }
-    for(u32 i=0;i<NEW_COUNT;i++)s->table[s->original_count+i].used=(u16)((ids[i]==22 || ids[i]==24)?v->has_live:ids[i]==30?v->has_full:1);
+    for(u32 i=0;i<NEW_COUNT;i++)s->table[s->original_count+i].used=(u16)((ids[i]==22 || ids[i]==24)?v->has_live:ids[i]==25?v->has_charging:ids[i]==30?v->has_full:1);
     s->enabled=1;return 0;
 }
 void ev_disable(u32 slot){if(slot<CONTEXTS)states[slot].enabled=0;}
@@ -78,4 +79,4 @@ u32 ev_build(u32 slot,u32 handle,u32 session,u32 command){
     return s->builder(handle,session,0,0,command,(void*)ev_table(slot),ev_count(slot),"EV table extension prototype",s->enabled?ev_lookup:s->old);
 }
 _Static_assert(sizeof(Param)==24,"native table ABI");
-_Static_assert(sizeof(Sample)==36,"input sample ABI");
+_Static_assert(sizeof(Sample)==44,"input sample ABI");

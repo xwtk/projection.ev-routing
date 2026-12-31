@@ -37,13 +37,13 @@ JNIEXPORT jint JNICALL Java_org_egmp_carplay_ev_app_NativeBridge_send(JNIEnv *en
     if(!api.context)return -10;
     if(!__atomic_load_n(&configured,__ATOMIC_ACQUIRE))return -18;
     if(!values || !charging || !consumption)return -12;
-    if((*env)->GetArrayLength(env,values)!=9)return -12;
+    if((*env)->GetArrayLength(env,values)!=11)return -12;
     jsize n=(*env)->GetArrayLength(env,charging),m=(*env)->GetArrayLength(env,consumption);
     if(n<1 || n>=MAX_JSON || m<1 || m>=MAX_JSON)return -12;
-    jint input[9];char charge[MAX_JSON],consume[MAX_JSON];
-    (*env)->GetIntArrayRegion(env,values,0,9,input);
+    jint input[11];char charge[MAX_JSON],consume[MAX_JSON];
+    (*env)->GetIntArrayRegion(env,values,0,11,input);
     if((*env)->ExceptionCheck(env))return -12;
-    for(int i=0;i<9;i++)if(input[i]<0)return -12;
+    for(int i=0;i<11;i++)if(input[i]<0)return -12;
     (*env)->GetByteArrayRegion(env,charging,0,n,(jbyte*)charge);
     if((*env)->ExceptionCheck(env))return -12;
     (*env)->GetByteArrayRegion(env,consumption,0,m,(jbyte*)consume);

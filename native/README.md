@@ -65,7 +65,7 @@ Until a band is confirmed the profile's curve goes as it is; after, the curve go
 unconfirmed points from the profile's curve; from the next start, to both phones. A session needs about 15-20 % of charge to
 save anything (its first and last band are left out), so 0-10 % and 80-100 % mostly stay the profile's; a sharp step in the
 real curve comes out smoothed over one to two bands. To start again, delete the file. `AaModel` writes it as Google's energy model: `0x8003`, then a sensor batch
-with field 23. Fields used: 1 battery (2 reserve, 3 current, 4 full, Wh; 6 air density), 2 road load (1 A, 2 B, 3 C), 3.7 drive
+with field 23. Fields used: 1 battery (2 the car's mass, kg; 3 current, 4 full, Wh; 6 air density), 2 road load (1 A, 2 B, 3 C), 3.7 drive
 losses, 4.1 charge power by energy, 5.4 pack losses, 7 climate power by temperature, 8.1 charging times by charger power.
 Google doesn't publish the format: the numbers come from aa-proxy-rs's `ev.proto` and willemcvu/egmp-aa-ev-feat's research notes
 (no code or tables from either). `bin/livepatch` kind `aa` lets the receiver library pass the sensor on.

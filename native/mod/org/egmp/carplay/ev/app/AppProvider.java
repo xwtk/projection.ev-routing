@@ -23,7 +23,7 @@ public final class AppProvider {
         public void disconnected(int component){Ev.rgStop("phone disconnected");if(subscription.disconnected(component))release();}
         public void notify(int what,int a,int b,Iap2NotiMsg msg){
             if(what==15)begin();
-            else if(what==16){Ev.rgStop("session ended");subscription.stop();release();}
+            else if(what==16){mod.log("CarPlayEV the iPhone stopped asking for battery updates");Ev.rgStop("session ended");subscription.stop();release();}
         }
     };
     private AppProvider(Mod mod,Mod app,Object service,String profile) throws Exception {
@@ -89,7 +89,7 @@ public final class AppProvider {
                             long handle=((Number)Mod.get(app.classLoader,"iap2.service.native_handle",null)).longValue();
                             int rc=NativeBridge.send(handle,snapshot.values,snapshot.charging,snapshot.consumption);
                             if(snapshot.note!=null)mod.log("CarPlayEV "+snapshot.note);
-                            mod.log("CarPlayEV native_send="+rc+" soc_e3="+snapshot.values[3]+" range_km="+snapshot.values[4]+" current_wh="+snapshot.values[2]+" min_wh="+snapshot.values[0]+" max_wh="+snapshot.values[1]+" full_range_km="+(snapshot.values[8]==1?String.valueOf(snapshot.values[6]):"omitted")+" auxiliary_w="+snapshot.auxiliaryW+" auxiliary_source="+snapshot.auxiliarySource+" warning="+snapshot.values[5]+" live="+snapshot.values[7]+" charging_model=12582922 consumption_model=12582921 delivery=unconfirmed");
+                            mod.log("CarPlayEV native_send="+rc+" soc_e3="+snapshot.values[3]+" range_km="+snapshot.values[4]+" current_wh="+snapshot.values[2]+" min_wh="+snapshot.values[0]+" max_wh="+snapshot.values[1]+" full_range_km="+(snapshot.values[8]==1?String.valueOf(snapshot.values[6]):"omitted")+" auxiliary_w="+snapshot.auxiliaryW+" auxiliary_source="+snapshot.auxiliarySource+" warning="+snapshot.values[5]+" live="+snapshot.values[7]+" charging="+(snapshot.values[10]==1?String.valueOf(snapshot.values[9]):"unknown")+" charging_model=12582922 consumption_model=12582921 delivery=unconfirmed");
                         }
                     } catch(Throwable error){mod.error("CarPlayEV send (will retry while subscribed)",error);}
                     Thread.sleep(5000);
@@ -111,6 +111,7 @@ public final class AppProvider {
     // The listener's later copy of event 53 has no session ID and may arrive after a reconnect.
     public static void posted(int what){
         AppProvider p=instance;
+        if(p!=null && what==15)p.mod.log("CarPlayEV the iPhone asked for battery updates");
         if(p!=null && p.subscription.posted(what))
             p.mod.log("CarPlayEV iAP2 LimitMaxResend (53): battery updates stopped until a new request");
     }

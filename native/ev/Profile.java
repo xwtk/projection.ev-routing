@@ -55,6 +55,11 @@ public final class Profile {
         return p.toString();
     }
 
+    /** the car's mass for a profile forCar made: the one its consumption table was worked out with */
+    static int massKg(String profile) throws Exception {
+        return Tables.MASS_KG[java.util.Arrays.asList(Tables.IDS).indexOf(new JSONObject(profile).getString("profile_id"))];
+    }
+
     /** each value times k, the last set to last (when not -1) so the axis ends at the battery's capacity */
     private static void scale(JSONArray a, double k, int last) throws Exception {
         for (int i = 0; i < a.length(); i++) a.put(i, (int) Math.round(a.getDouble(i) * k));
@@ -179,6 +184,8 @@ public final class Profile {
         public static final String[] MODELS = {"IONIQ5", "IONIQ5", "IONIQ6", "IONIQ6", "EV6", "EV6", ""};
         /** the largest battery, kWh, each table is for */
         public static final int[] MAX_KWH = {65, 999, 65, 999, 65, 999, 999};
+        /** EPA's test weight (the car and about 136 kg in it), kg */
+        public static final int[] MASS_KG = {1928, 2155, 1928, 2098, 1928, 2155, 2136};
         /** battery Wh per metre at SPEEDS_KMH, climate not included */
         public static final double[][] WH_PER_M = {
                 {0.09965, 0.10744, 0.11748, 0.13197, 0.15438, 0.17214, 0.19173, 0.21659, 0.24328, 0.27181},
