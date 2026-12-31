@@ -8,6 +8,7 @@ import com.google.android.projection.protocol.SensorSource;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Arrays;
 
 import org.egmp.carplay.ev.app.VehicleSource;
@@ -16,7 +17,8 @@ import org.egmp.carplay.ev.app.VehicleSource;
  * EV Routing's entry points in HKMC_GPM (Android Auto), called first in SensorSource.init and shutdown. The same
  * VehicleSource, profile and learning as CarPlay's; the message differs (AaModel), and the scale is the faster roads' one. The head unit gives the car's
  * fuel types and charge ports (epp.ev.Car), and for an EV or plug-in hybrid offers the energy model sensor and sends the
- * model while the phone is connected. All of it needs
+ * model while the phone is connected. Only Google Maps reads the model, so an EV also sends the standard fuel sensor (battery
+ * percent, range and low warning), which other phone apps read as the Car App Library's EnergyLevel. All of it needs
  * bin/livepatch's kind aa in libautoreceiver_infobank: without its marker nothing is announced.
  *
  * Automatic battery preconditioning (Precondition, shared with CarPlay) reads what projection.turn-by-turn's epp.Nav holds,
@@ -25,7 +27,7 @@ import org.egmp.carplay.ev.app.VehicleSource;
  * It needs ev_routing and ev_precondition on; not the energy model's library patch.
  */
 public final class Aa {
-    static final int SENSOR_ENERGY_MODEL = 23;
+    static final int SENSOR_FUEL = 6, SENSOR_ENERGY_MODEL = 23;
     static final String LIB = "/system/lib/libautoreceiver_infobank.so";
     /** what livepatch leaves in the library (livepatch_addons.c AA_MARKER) */
     static final byte[] MARKER = {'e', 'p', 'p', 'a', 'a', 'e', 'v', '1'};
@@ -42,15 +44,45 @@ public final class Aa {
 
     private Aa() {}
 
-    /** the energy model sensor, for a car that plugs in and gave its battery's capacity */
+    /** the energy model sensor, for a car that plugs in and gave its battery's capacity; for an EV the fuel sensor too */
     public static int[] sensors(int[] s) {
         offered = false;
-        if (s == null || !ready() || !model()) return s;
-        offered = true;
-        for (int x : s) if (x == SENSOR_ENERGY_MODEL) return s;
+        if (s == null || !ready()) return s;
+        Car c = car();
+        offered = model(c);
+        return offered ? offer(s, c) : s;
+    }
+
+    static boolean model(Car c) {
+        return c.plugs() && c.capacityWh > 0;
+    }
+
+    static int[] offer(int[] s, Car c) {
+        s = with(s, SENSOR_ENERGY_MODEL);
+        return level(c) ? with(s, SENSOR_FUEL) : s;
+    }
+
+    private static int[] with(int[] s, int sensor) {
+        for (int x : s) if (x == sensor) return s;
         int[] r = Arrays.copyOf(s, s.length + 1);
-        r[s.length] = SENSOR_ENERGY_MODEL;
+        r[s.length] = sensor;
         return r;
+    }
+
+    /** an EV only: a plug-in hybrid's fuel level is its tank's */
+    static boolean level(Car c) {
+        return c.engine == Car.ELECTRIC;
+    }
+
+    /**
+     * a Snapshot's values as the fuel sensor: percent, range in km (EnergyLevel gives apps meters), low battery. By the native call: through the head unit's
+     * reportFuelData the phone got the sensor with none of the three (EV6, Android Auto 18.2).
+     */
+    static void sendLevel(SensorSource source, int[] v) throws Exception {
+        Method m = SensorSource.class.getDeclaredMethod("nativeReportFuelData",
+                boolean.class, int.class, boolean.class, int.class, boolean.class, boolean.class);
+        m.setAccessible(true);
+        m.invoke(source, true, (v[3] + 500) / 1000, true, v[4], true, v[5] == 1);
     }
 
     /** the car's fuel types (its engine type); the head unit's own answer if the car didn't say */
@@ -73,11 +105,6 @@ public final class Aa {
         } catch (Exception e) {
             return new Car(Car.UNKNOWN, "", -1, "");
         }
-    }
-
-    private static boolean model() {
-        Car c = car();
-        return c.plugs() && c.capacityWh > 0;
     }
 
     /** SensorSource.init */
@@ -248,9 +275,15 @@ public final class Aa {
             return ended;
         }
 
-        private synchronized boolean send(byte[] frame) {
+        /** frame null: only the battery level, for an app that began listening since the last one */
+        synchronized boolean send(byte[] frame, Car car, int[] values) {
             if (ended) return false;
-            source.reportDiagnosticsData(frame);
+            if (frame != null) source.reportDiagnosticsData(frame);
+            try {
+                if (level(car)) sendLevel(source, values);
+            } catch (Throwable t) { // Google Maps' model goes on without it
+                android.util.Log.e("EPP", "[EV Routing] Android Auto: battery level for other apps", t);
+            }
             return true;
         }
 
@@ -293,12 +326,14 @@ public final class Aa {
                         if (s.values[7] == 1) {
                             byte[] f = AaModel.frame(s, v.roadWhPerM);
                             long now = System.nanoTime() / 1000000;
-                            if (!Arrays.equals(f, last) || now - at >= REPEAT_MS) {
-                                if (!send(f)) return;
+                            boolean due = !Arrays.equals(f, last) || now - at >= REPEAT_MS;
+                            if (!send(due ? f : null, car, s.values)) return;
+                            if (due) {
                                 last = f;
                                 at = now;
                                 m.log("Android Auto: energy model sent, " + f.length + " B, soc_e3=" + s.values[3] + " current_wh="
-                                        + s.values[2] + " max_wh=" + s.values[1] + " auxiliary_w=" + s.auxiliaryW);
+                                        + s.values[2] + " max_wh=" + s.values[1] + " auxiliary_w=" + s.auxiliaryW
+                                        + " range_km=" + s.values[4]);
                             }
                         }
                     } catch (Exception e) {

@@ -14,7 +14,7 @@ M 20dbf7f0c6112947 0 1
 H 1 1 0 3 292c088b214bfd01 1
 invoke-static/range {p0 .. p0}, Lepp/ev/Aa;->stopped(Ljava/lang/Object;)V
 E
-N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 562
+N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 629
 .class final Lepp/ev/Aa$Sender;
 .super Ljava/lang/Thread;
 .source "Aa.java"
@@ -80,46 +80,6 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 562
     throw v0
 .end method
 
-.method private declared-synchronized send([B)Z
-    .registers 3
-
-    monitor-enter p0
-
-    :try_start_1
-    iget-boolean v0, p0, Lepp/ev/Aa$Sender;->ended:Z
-    :try_end_3
-    .catchall {:try_start_1 .. :try_end_3} :catchall_10
-
-    if-eqz v0, :cond_8
-
-    monitor-exit p0
-
-    const/4 p1, 0x0
-
-    return p1
-
-    :cond_8
-    :try_start_8
-    iget-object v0, p0, Lepp/ev/Aa$Sender;->source:Lcom/google/android/projection/protocol/SensorSource;
-
-    invoke-virtual {v0, p1}, Lcom/google/android/projection/protocol/SensorSource;->reportDiagnosticsData([B)V
-    :try_end_d
-    .catchall {:try_start_8 .. :try_end_d} :catchall_10
-
-    monitor-exit p0
-
-    const/4 p1, 0x1
-
-    return p1
-
-    :catchall_10
-    move-exception p1
-
-    monitor-exit p0
-
-    throw p1
-.end method
-
 
 # virtual methods
 .method end()V
@@ -152,7 +112,7 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 562
 .end method
 
 .method public run()V
-    .registers 19
+    .registers 22
 
     move-object/from16 v1, p0
 
@@ -236,38 +196,38 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 562
 
     move-result-object v0
 
-    const/4 v2, 0x0
+    const/4 v6, 0x0
 
     :goto_56
-    const-wide/16 v6, 0x1388
+    const-wide/16 v7, 0x1388
 
-    const/4 v8, 0x1
+    const/4 v9, 0x1
 
     if-nez v0, :cond_94
 
-    if-nez v2, :cond_81
+    if-nez v6, :cond_81
 
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v2, "Android Auto: no energy model yet ("
+    const-string v6, "Android Auto: no energy model yet ("
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
-    const-string v2, "); asking again every "
+    const-string v5, "); asking again every "
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    const-wide/16 v9, 0x5
+    const-wide/16 v5, 0x5
 
-    invoke-virtual {v0, v9, v10}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v5, v6}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
 
-    const-string v2, " s"
+    const-string v5, " s"
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -275,10 +235,10 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 562
 
     invoke-virtual {v4, v0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
 
-    const/4 v2, 0x1
+    const/4 v6, 0x1
 
     :cond_81
-    invoke-static {v6, v7}, Ljava/lang/Thread;->sleep(J)V
+    invoke-static {v7, v8}, Ljava/lang/Thread;->sleep(J)V
 
     invoke-direct/range {p0 .. p0}, Lepp/ev/Aa$Sender;->over()Z
 
@@ -300,9 +260,9 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 562
     goto :goto_56
 
     :cond_94
-    new-instance v2, Lorg/egmp/carplay/ev/app/VehicleSource;
+    new-instance v6, Lorg/egmp/carplay/ev/app/VehicleSource;
 
-    invoke-direct {v2, v3, v0}, Lorg/egmp/carplay/ev/app/VehicleSource;-><init>(Ljava/lang/Object;Ljava/lang/String;)V
+    invoke-direct {v6, v3, v0}, Lorg/egmp/carplay/ev/app/VehicleSource;-><init>(Ljava/lang/Object;Ljava/lang/String;)V
 
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -312,15 +272,15 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 562
 
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    iget-wide v9, v2, Lorg/egmp/carplay/ev/app/VehicleSource;->roadScale:D
+    iget-wide v10, v6, Lorg/egmp/carplay/ev/app/VehicleSource;->roadScale:D
 
-    invoke-virtual {v0, v9, v10}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v10, v11}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
 
-    iget-wide v9, v2, Lorg/egmp/carplay/ev/app/VehicleSource;->roadScale:D
+    iget-wide v10, v6, Lorg/egmp/carplay/ev/app/VehicleSource;->roadScale:D
 
-    const-wide/high16 v11, 0x3ff0000000000000L    # 1.0
+    const-wide/high16 v12, 0x3ff0000000000000L    # 1.0
 
-    cmpl-double v3, v9, v11
+    cmpl-double v3, v10, v12
 
     if-nez v3, :cond_b3
 
@@ -348,7 +308,7 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 562
 
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    iget v3, v2, Lorg/egmp/carplay/ev/app/VehicleSource;->learnedChargeBands:I
+    iget v3, v6, Lorg/egmp/carplay/ev/app/VehicleSource;->learnedChargeBands:I
 
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
@@ -362,208 +322,243 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 562
 
     invoke-virtual {v4, v0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
 
-    const/4 v0, 0x0
+    const-wide/16 v10, 0x0
 
-    const-wide/16 v9, 0x0
+    const/4 v12, 0x0
 
-    move-object v3, v0
-
-    :goto_de
+    :goto_dd
     invoke-direct/range {p0 .. p0}, Lepp/ev/Aa$Sender;->over()Z
 
     move-result v0
-    :try_end_e2
-    .catch Ljava/lang/InterruptedException; {:try_start_6 .. :try_end_e2} :catch_193
-    .catchall {:try_start_6 .. :try_end_e2} :catchall_18b
+    :try_end_e1
+    .catch Ljava/lang/InterruptedException; {:try_start_6 .. :try_end_e1} :catch_1af
+    .catchall {:try_start_6 .. :try_end_e1} :catchall_1a7
 
-    if-nez v0, :cond_193
+    if-nez v0, :cond_1af
 
-    :try_start_e4
-    invoke-virtual {v2}, Lorg/egmp/carplay/ev/app/VehicleSource;->poll()Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;
+    :try_start_e3
+    invoke-virtual {v6}, Lorg/egmp/carplay/ev/app/VehicleSource;->poll()Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;
 
     move-result-object v0
 
-    iget-object v5, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->note:Ljava/lang/String;
+    iget-object v13, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->note:Ljava/lang/String;
 
-    if-eqz v5, :cond_102
+    if-eqz v13, :cond_101
 
-    new-instance v5, Ljava/lang/StringBuilder;
+    new-instance v13, Ljava/lang/StringBuilder;
 
-    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v13}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v11, "Android Auto: "
+    const-string v14, "Android Auto: "
 
-    invoke-virtual {v5, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v13, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    iget-object v11, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->note:Ljava/lang/String;
+    iget-object v14, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->note:Ljava/lang/String;
 
-    invoke-virtual {v5, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v13, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v13}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object v5
+    move-result-object v13
 
-    invoke-virtual {v4, v5}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
+    invoke-virtual {v4, v13}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
 
-    :cond_102
-    iget-object v5, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
+    :cond_101
+    iget-object v13, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
 
-    const/4 v11, 0x7
+    const/4 v14, 0x7
 
-    aget v5, v5, v11
+    aget v13, v13, v14
 
-    if-ne v5, v8, :cond_183
+    if-ne v13, v9, :cond_19f
 
-    iget-wide v11, v2, Lorg/egmp/carplay/ev/app/VehicleSource;->roadWhPerM:D
+    iget-wide v13, v6, Lorg/egmp/carplay/ev/app/VehicleSource;->roadWhPerM:D
 
-    invoke-static {v0, v11, v12}, Lepp/ev/AaModel;->frame(Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;D)[B
+    invoke-static {v0, v13, v14}, Lepp/ev/AaModel;->frame(Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;D)[B
 
-    move-result-object v5
+    move-result-object v13
 
     invoke-static {}, Ljava/lang/System;->nanoTime()J
 
-    move-result-wide v11
+    move-result-wide v14
 
-    const-wide/32 v13, 0xf4240
+    const-wide/32 v16, 0xf4240
 
-    div-long/2addr v11, v13
+    div-long v14, v14, v16
 
-    invoke-static {v5, v3}, Ljava/util/Arrays;->equals([B[B)Z
+    invoke-static {v13, v12}, Ljava/util/Arrays;->equals([B[B)Z
 
-    move-result v13
+    move-result v16
 
-    if-eqz v13, :cond_126
+    if-eqz v16, :cond_12a
 
-    sub-long v13, v11, v9
+    sub-long v16, v14, v10
 
-    const-wide/32 v15, 0xea60
+    const-wide/32 v18, 0xea60
 
-    cmp-long v17, v13, v15
+    cmp-long v20, v16, v18
 
-    if-ltz v17, :cond_183
+    if-ltz v20, :cond_127
 
-    :cond_126
-    invoke-direct {v1, v5}, Lepp/ev/Aa$Sender;->send([B)Z
+    goto :goto_12a
 
-    move-result v3
-    :try_end_12a
-    .catch Ljava/lang/Exception; {:try_start_e4 .. :try_end_12a} :catch_179
-    .catch Ljava/lang/InterruptedException; {:try_start_e4 .. :try_end_12a} :catch_193
-    .catchall {:try_start_e4 .. :try_end_12a} :catchall_18b
+    :cond_127
+    const/16 v16, 0x0
 
-    if-nez v3, :cond_12d
+    goto :goto_12c
+
+    :cond_12a
+    :goto_12a
+    const/16 v16, 0x1
+
+    :goto_12c
+    if-eqz v16, :cond_130
+
+    move-object v2, v13
+
+    goto :goto_131
+
+    :cond_130
+    const/4 v2, 0x0
+
+    :goto_131
+    iget-object v3, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
+
+    invoke-virtual {v1, v2, v5, v3}, Lepp/ev/Aa$Sender;->send([BLepp/ev/Car;[I)Z
+
+    move-result v2
+    :try_end_137
+    .catch Ljava/lang/Exception; {:try_start_e3 .. :try_end_137} :catch_195
+    .catch Ljava/lang/InterruptedException; {:try_start_e3 .. :try_end_137} :catch_1af
+    .catchall {:try_start_e3 .. :try_end_137} :catchall_1a7
+
+    if-nez v2, :cond_13a
 
     return-void
 
-    :cond_12d
-    :try_start_12d
-    new-instance v3, Ljava/lang/StringBuilder;
+    :cond_13a
+    if-eqz v16, :cond_19f
 
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+    :try_start_13c
+    new-instance v2, Ljava/lang/StringBuilder;
 
-    const-string v9, "Android Auto: energy model sent, "
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {v3, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v3, "Android Auto: energy model sent, "
 
-    array-length v9, v5
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v3, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    array-length v3, v13
 
-    const-string v9, " B, soc_e3="
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v3, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v3, " B, soc_e3="
 
-    iget-object v9, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    iget-object v3, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
 
     const/4 v10, 0x3
 
-    aget v9, v9, v10
+    aget v3, v3, v10
 
-    invoke-virtual {v3, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    const-string v9, " current_wh="
+    const-string v3, " current_wh="
 
-    invoke-virtual {v3, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    iget-object v9, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
+    iget-object v3, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
 
     const/4 v10, 0x2
 
-    aget v9, v9, v10
+    aget v3, v3, v10
 
-    invoke-virtual {v3, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    const-string v9, " max_wh="
+    const-string v3, " max_wh="
 
-    invoke-virtual {v3, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    iget-object v9, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
+    iget-object v3, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
 
-    aget v9, v9, v8
+    aget v3, v3, v9
 
-    invoke-virtual {v3, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    const-string v9, " auxiliary_w="
+    const-string v3, " auxiliary_w="
 
-    invoke-virtual {v3, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    iget-wide v9, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->auxiliaryW:D
+    iget-wide v10, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->auxiliaryW:D
 
-    invoke-virtual {v3, v9, v10}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v10, v11}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    const-string v3, " range_km="
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    iget-object v0, v0, Lorg/egmp/carplay/ev/app/VehicleSource$Snapshot;->values:[I
+
+    const/4 v3, 0x4
+
+    aget v0, v0, v3
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
     invoke-virtual {v4, v0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
-    :try_end_172
-    .catch Ljava/lang/Exception; {:try_start_12d .. :try_end_172} :catch_175
-    .catch Ljava/lang/InterruptedException; {:try_start_12d .. :try_end_172} :catch_193
-    .catchall {:try_start_12d .. :try_end_172} :catchall_18b
+    :try_end_18e
+    .catch Ljava/lang/Exception; {:try_start_13c .. :try_end_18e} :catch_191
+    .catch Ljava/lang/InterruptedException; {:try_start_13c .. :try_end_18e} :catch_1af
+    .catchall {:try_start_13c .. :try_end_18e} :catchall_1a7
 
-    move-object v3, v5
+    move-object v12, v13
 
-    move-wide v9, v11
+    move-wide v10, v14
 
-    goto :goto_183
+    goto :goto_19f
 
-    :catch_175
+    :catch_191
     move-exception v0
 
-    move-object v3, v5
+    move-object v12, v13
 
-    move-wide v9, v11
+    move-wide v10, v14
 
-    goto :goto_17a
+    goto :goto_196
 
-    :catch_179
+    :catch_195
     move-exception v0
 
-    :goto_17a
-    :try_start_17a
-    instance-of v5, v0, Ljava/lang/InterruptedException;
+    :goto_196
+    :try_start_196
+    instance-of v2, v0, Ljava/lang/InterruptedException;
 
-    if-nez v5, :cond_188
+    if-nez v2, :cond_1a4
 
-    const-string v5, "Android Auto: send (will retry)"
+    const-string v2, "Android Auto: send (will retry)"
 
-    invoke-virtual {v4, v5, v0}, Lepp/ev/Mod;->error(Ljava/lang/String;Ljava/lang/Throwable;)V
+    invoke-virtual {v4, v2, v0}, Lepp/ev/Mod;->error(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    :cond_183
-    :goto_183
-    invoke-static {v6, v7}, Ljava/lang/Thread;->sleep(J)V
+    :cond_19f
+    :goto_19f
+    invoke-static {v7, v8}, Ljava/lang/Thread;->sleep(J)V
 
-    goto/16 :goto_de
+    goto/16 :goto_dd
 
-    :cond_188
+    :cond_1a4
     check-cast v0, Ljava/lang/InterruptedException;
 
     throw v0
-    :try_end_18b
-    .catch Ljava/lang/InterruptedException; {:try_start_17a .. :try_end_18b} :catch_193
-    .catchall {:try_start_17a .. :try_end_18b} :catchall_18b
+    :try_end_1a7
+    .catch Ljava/lang/InterruptedException; {:try_start_196 .. :try_end_1a7} :catch_1af
+    .catchall {:try_start_196 .. :try_end_1a7} :catchall_1a7
 
-    :catchall_18b
+    :catchall_1a7
     move-exception v0
 
     const-string v2, "EPP"
@@ -572,9 +567,81 @@ N Lepp/ev/Aa$Sender; epp/ev/Aa$Sender.smali 562
 
     invoke-static {v2, v3, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    :catch_193
-    :cond_193
+    :catch_1af
+    :cond_1af
     return-void
+.end method
+
+.method declared-synchronized send([BLepp/ev/Car;[I)Z
+    .registers 5
+
+    monitor-enter p0
+
+    :try_start_1
+    iget-boolean v0, p0, Lepp/ev/Aa$Sender;->ended:Z
+    :try_end_3
+    .catchall {:try_start_1 .. :try_end_3} :catchall_26
+
+    if-eqz v0, :cond_8
+
+    monitor-exit p0
+
+    const/4 p1, 0x0
+
+    return p1
+
+    :cond_8
+    if-eqz p1, :cond_f
+
+    :try_start_a
+    iget-object v0, p0, Lepp/ev/Aa$Sender;->source:Lcom/google/android/projection/protocol/SensorSource;
+
+    invoke-virtual {v0, p1}, Lcom/google/android/projection/protocol/SensorSource;->reportDiagnosticsData([B)V
+    :try_end_f
+    .catchall {:try_start_a .. :try_end_f} :catchall_26
+
+    :cond_f
+    :try_start_f
+    invoke-static {p2}, Lepp/ev/Aa;->level(Lepp/ev/Car;)Z
+
+    move-result p1
+
+    if-eqz p1, :cond_23
+
+    iget-object p1, p0, Lepp/ev/Aa$Sender;->source:Lcom/google/android/projection/protocol/SensorSource;
+
+    invoke-static {p1, p3}, Lepp/ev/Aa;->sendLevel(Lcom/google/android/projection/protocol/SensorSource;[I)V
+    :try_end_1a
+    .catchall {:try_start_f .. :try_end_1a} :catchall_1b
+
+    goto :goto_23
+
+    :catchall_1b
+    move-exception p1
+
+    :try_start_1c
+    const-string p2, "EPP"
+
+    const-string p3, "[EV Routing] Android Auto: battery level for other apps"
+
+    invoke-static {p2, p3, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+    :try_end_23
+    .catchall {:try_start_1c .. :try_end_23} :catchall_26
+
+    :cond_23
+    :goto_23
+    monitor-exit p0
+
+    const/4 p1, 0x1
+
+    return p1
+
+    :catchall_26
+    move-exception p1
+
+    monitor-exit p0
+
+    throw p1
 .end method
 
 N Lepp/ev/Aa$Watcher; epp/ev/Aa$Watcher.smali 290
@@ -868,7 +935,7 @@ N Lepp/ev/Aa$Watcher; epp/ev/Aa$Watcher.smali 290
     return-void
 .end method
 
-N Lepp/ev/Aa; epp/ev/Aa.smali 742
+N Lepp/ev/Aa; epp/ev/Aa.smali 905
 .class public final Lepp/ev/Aa;
 .super Ljava/lang/Object;
 .source "Aa.java"
@@ -897,6 +964,8 @@ N Lepp/ev/Aa; epp/ev/Aa.smali 742
 .field static final REPEAT_MS:J = 0xea60L
 
 .field static final SENSOR_ENERGY_MODEL:I = 0x17
+
+.field static final SENSOR_FUEL:I = 0x6
 
 .field static final STATUS_INACTIVE:I = 0x2
 
@@ -1085,32 +1154,73 @@ N Lepp/ev/Aa; epp/ev/Aa.smali 742
     return-object p0
 .end method
 
-.method private static model()Z
+.method static level(Lepp/ev/Car;)Z
     .registers 2
 
-    invoke-static {}, Lepp/ev/Aa;->car()Lepp/ev/Car;
+    iget p0, p0, Lepp/ev/Car;->engine:I
 
-    move-result-object v0
+    const/4 v0, 0x7
 
-    invoke-virtual {v0}, Lepp/ev/Car;->plugs()Z
+    if-ne p0, v0, :cond_7
 
-    move-result v1
+    const/4 p0, 0x1
 
-    if-eqz v1, :cond_10
+    goto :goto_8
 
-    iget v0, v0, Lepp/ev/Car;->capacityWh:I
+    :cond_7
+    const/4 p0, 0x0
 
-    if-lez v0, :cond_10
+    :goto_8
+    return p0
+.end method
 
-    const/4 v0, 0x1
+.method static model(Lepp/ev/Car;)Z
+    .registers 2
 
-    goto :goto_11
+    invoke-virtual {p0}, Lepp/ev/Car;->plugs()Z
 
-    :cond_10
-    const/4 v0, 0x0
+    move-result v0
 
-    :goto_11
-    return v0
+    if-eqz v0, :cond_c
+
+    iget p0, p0, Lepp/ev/Car;->capacityWh:I
+
+    if-lez p0, :cond_c
+
+    const/4 p0, 0x1
+
+    goto :goto_d
+
+    :cond_c
+    const/4 p0, 0x0
+
+    :goto_d
+    return p0
+.end method
+
+.method static offer([ILepp/ev/Car;)[I
+    .registers 3
+
+    const/16 v0, 0x17
+
+    invoke-static {p0, v0}, Lepp/ev/Aa;->with([II)[I
+
+    move-result-object p0
+
+    invoke-static {p1}, Lepp/ev/Aa;->level(Lepp/ev/Car;)Z
+
+    move-result p1
+
+    if-eqz p1, :cond_11
+
+    const/4 p1, 0x6
+
+    invoke-static {p0, p1}, Lepp/ev/Aa;->with([II)[I
+
+    move-result-object p0
+
+    :cond_11
+    return-object p0
 .end method
 
 .method static patched(Ljava/lang/String;)Z
@@ -1308,69 +1418,152 @@ N Lepp/ev/Aa; epp/ev/Aa.smali 742
     throw v1
 .end method
 
+.method static sendLevel(Lcom/google/android/projection/protocol/SensorSource;[I)V
+    .registers 13
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Exception;
+        }
+    .end annotation
+
+    const-class v0, Lcom/google/android/projection/protocol/SensorSource;
+
+    const/4 v1, 0x6
+
+    new-array v2, v1, [Ljava/lang/Class;
+
+    sget-object v3, Ljava/lang/Boolean;->TYPE:Ljava/lang/Class;
+
+    const/4 v4, 0x0
+
+    aput-object v3, v2, v4
+
+    sget-object v3, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
+
+    const/4 v5, 0x1
+
+    invoke-static {v5}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+
+    move-result-object v6
+
+    aput-object v3, v2, v5
+
+    sget-object v3, Ljava/lang/Boolean;->TYPE:Ljava/lang/Class;
+
+    const/4 v7, 0x2
+
+    aput-object v3, v2, v7
+
+    sget-object v3, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
+
+    const/4 v8, 0x3
+
+    aput-object v3, v2, v8
+
+    sget-object v3, Ljava/lang/Boolean;->TYPE:Ljava/lang/Class;
+
+    const/4 v9, 0x4
+
+    aput-object v3, v2, v9
+
+    sget-object v3, Ljava/lang/Boolean;->TYPE:Ljava/lang/Class;
+
+    const/4 v10, 0x5
+
+    aput-object v3, v2, v10
+
+    const-string v3, "nativeReportFuelData"
+
+    invoke-virtual {v0, v3, v2}, Ljava/lang/Class;->getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v5}, Ljava/lang/reflect/Method;->setAccessible(Z)V
+
+    new-array v1, v1, [Ljava/lang/Object;
+
+    aput-object v6, v1, v4
+
+    aget v2, p1, v8
+
+    add-int/lit16 v2, v2, 0x1f4
+
+    div-int/lit16 v2, v2, 0x3e8
+
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v2
+
+    aput-object v2, v1, v5
+
+    aput-object v6, v1, v7
+
+    aget v2, p1, v9
+
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v2
+
+    aput-object v2, v1, v8
+
+    aput-object v6, v1, v9
+
+    aget p1, p1, v10
+
+    if-ne p1, v5, :cond_51
+
+    const/4 v4, 0x1
+
+    :cond_51
+    invoke-static {v4}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+
+    move-result-object p1
+
+    aput-object p1, v1, v10
+
+    invoke-virtual {v0, p0, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+
+    return-void
+.end method
+
 .method public static sensors([I)[I
-    .registers 6
+    .registers 3
 
     const/4 v0, 0x0
 
     sput-boolean v0, Lepp/ev/Aa;->offered:Z
 
-    if-eqz p0, :cond_2c
+    if-eqz p0, :cond_1e
 
     invoke-static {}, Lepp/ev/Aa;->ready()Z
 
-    move-result v1
+    move-result v0
 
-    if-eqz v1, :cond_2c
+    if-nez v0, :cond_c
 
-    invoke-static {}, Lepp/ev/Aa;->model()Z
+    goto :goto_1e
 
-    move-result v1
-
-    if-nez v1, :cond_12
-
-    goto :goto_2c
-
-    :cond_12
-    const/4 v1, 0x1
-
-    sput-boolean v1, Lepp/ev/Aa;->offered:Z
-
-    array-length v2, p0
-
-    :goto_16
-    const/16 v3, 0x17
-
-    if-ge v0, v2, :cond_22
-
-    aget v4, p0, v0
-
-    if-ne v4, v3, :cond_1f
-
-    return-object p0
-
-    :cond_1f
-    add-int/lit8 v0, v0, 0x1
-
-    goto :goto_16
-
-    :cond_22
-    array-length v0, p0
-
-    add-int/2addr v0, v1
-
-    invoke-static {p0, v0}, Ljava/util/Arrays;->copyOf([II)[I
+    :cond_c
+    invoke-static {}, Lepp/ev/Aa;->car()Lepp/ev/Car;
 
     move-result-object v0
 
-    array-length p0, p0
+    invoke-static {v0}, Lepp/ev/Aa;->model(Lepp/ev/Car;)Z
 
-    aput v3, v0, p0
+    move-result v1
 
-    return-object v0
+    sput-boolean v1, Lepp/ev/Aa;->offered:Z
 
-    :cond_2c
-    :goto_2c
+    sget-boolean v1, Lepp/ev/Aa;->offered:Z
+
+    if-eqz v1, :cond_1e
+
+    invoke-static {p0, v0}, Lepp/ev/Aa;->offer([ILepp/ev/Car;)[I
+
+    move-result-object p0
+
+    :cond_1e
+    :goto_1e
     return-object p0
 .end method
 
@@ -1609,6 +1802,43 @@ N Lepp/ev/Aa; epp/ev/Aa.smali 742
     monitor-exit v0
 
     throw p0
+.end method
+
+.method private static with([II)[I
+    .registers 5
+
+    array-length v0, p0
+
+    const/4 v1, 0x0
+
+    :goto_2
+    if-ge v1, v0, :cond_c
+
+    aget v2, p0, v1
+
+    if-ne v2, p1, :cond_9
+
+    return-object p0
+
+    :cond_9
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_2
+
+    :cond_c
+    array-length v0, p0
+
+    add-int/lit8 v0, v0, 0x1
+
+    invoke-static {p0, v0}, Ljava/util/Arrays;->copyOf([II)[I
+
+    move-result-object v0
+
+    array-length p0, p0
+
+    aput p1, v0, p0
+
+    return-object v0
 .end method
 
 N Lepp/ev/AaModel$Out; epp/ev/AaModel$Out.smali 171
@@ -14665,7 +14895,7 @@ R Lepp/ev/Aa$Sender; ended:Z
 R Lepp/ev/Aa$Sender; interrupt()V
 R Lepp/ev/Aa$Sender; offered:Z
 R Lepp/ev/Aa$Sender; over()Z
-R Lepp/ev/Aa$Sender; send([B)Z
+R Lepp/ev/Aa$Sender; send([BLepp/ev/Car;[I)Z
 R Lepp/ev/Aa$Sender; setDaemon(Z)V
 R Lepp/ev/Aa$Sender; source:Lcom/google/android/projection/protocol/SensorSource;
 R Lepp/ev/Aa$Sender; start()V
@@ -14689,18 +14919,22 @@ R Lepp/ev/Aa; app()Landroid/content/Context;
 R Lepp/ev/Aa; car()Lepp/ev/Car;
 R Lepp/ev/Aa; connectors([I)[I
 R Lepp/ev/Aa; fuels([I)[I
-R Lepp/ev/Aa; model()Z
+R Lepp/ev/Aa; level(Lepp/ev/Car;)Z
+R Lepp/ev/Aa; model(Lepp/ev/Car;)Z
+R Lepp/ev/Aa; offer([ILepp/ev/Car;)[I
 R Lepp/ev/Aa; offered:Z
 R Lepp/ev/Aa; patched(Ljava/lang/String;)Z
 R Lepp/ev/Aa; precondition:Lepp/ev/Precondition;
 R Lepp/ev/Aa; ready()Z
 R Lepp/ev/Aa; ready:Ljava/lang/Boolean;
+R Lepp/ev/Aa; sendLevel(Lcom/google/android/projection/protocol/SensorSource;[I)V
 R Lepp/ev/Aa; sender:Lepp/ev/Aa$Sender;
 R Lepp/ev/Aa; sensors([I)[I
 R Lepp/ev/Aa; startWatcher(Ljava/lang/Object;)V
 R Lepp/ev/Aa; started(Ljava/lang/Object;)V
 R Lepp/ev/Aa; stopped(Ljava/lang/Object;)V
 R Lepp/ev/Aa; watcher:Lepp/ev/Aa$Watcher;
+R Lepp/ev/Aa; with([II)[I
 R Lepp/ev/AaModel$Out; <init>()V
 R Lepp/ev/AaModel$Out; b:Ljava/io/ByteArrayOutputStream;
 R Lepp/ev/AaModel$Out; msg(ILepp/ev/AaModel$Out;)Lepp/ev/AaModel$Out;
@@ -14850,6 +15084,7 @@ R Ljava/io/IOException; <init>(Ljava/lang/String;)V
 R Ljava/io/InputStream; close()V
 R Ljava/io/InputStream; read([B)I
 R Ljava/lang/Boolean; TRUE:Ljava/lang/Boolean;
+R Ljava/lang/Boolean; TYPE:Ljava/lang/Class;
 R Ljava/lang/Boolean; booleanValue()Z
 R Ljava/lang/Boolean; equals(Ljava/lang/Object;)Z
 R Ljava/lang/Boolean; valueOf(Z)Ljava/lang/Boolean;
@@ -14859,6 +15094,7 @@ R Ljava/lang/Class; forName(Ljava/lang/String;)Ljava/lang/Class;
 R Ljava/lang/Class; getClassLoader()Ljava/lang/ClassLoader;
 R Ljava/lang/Class; getConstructor([Ljava/lang/Class;)Ljava/lang/reflect/Constructor;
 R Ljava/lang/Class; getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+R Ljava/lang/Class; getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 R Ljava/lang/Class; getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
 R Ljava/lang/Class; getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 R Ljava/lang/ClassLoader; loadClass(Ljava/lang/String;)Ljava/lang/Class;
@@ -14937,6 +15173,7 @@ R Ljava/lang/reflect/Field; getInt(Ljava/lang/Object;)I
 R Ljava/lang/reflect/Field; getLong(Ljava/lang/Object;)J
 R Ljava/lang/reflect/Field; setAccessible(Z)V
 R Ljava/lang/reflect/Method; invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+R Ljava/lang/reflect/Method; setAccessible(Z)V
 R Ljava/util/Arrays; copyOf([II)[I
 R Ljava/util/Arrays; equals([B[B)Z
 R Ljava/util/Locale; US:Ljava/util/Locale;

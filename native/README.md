@@ -70,6 +70,21 @@ losses, 4.1 charge power by energy, 5.4 pack losses, 7 climate power by temperat
 Google doesn't publish the format: the numbers come from aa-proxy-rs's `ev.proto` and willemcvu/egmp-aa-ev-feat's research notes
 (no code or tables from either). `bin/livepatch` kind `aa` lets the receiver library pass the sensor on.
 
+### Battery level for other Android Auto apps
+
+Only Google Maps reads the energy model, so an EV also offers the standard fuel sensor (type 6). Other phone apps read it as
+the Car App Library's `EnergyLevel` once the driver allows it. `Aa` sends it every 5 s, changed or not, so an app opened
+mid-drive doesn't wait for the next energy model (up to 60 s). It calls `SensorSource.nativeReportFuelData` itself: through the
+stock `reportFuelData` the phone got the sensor with no values in it. The values:
+
+- battery percent
+- range in km (the phone turns it into the meters `EnergyLevel` gives)
+- the low-battery flag, the same one CarPlay gets
+
+A plug-in hybrid doesn't offer it, because its fuel level is its tank's. The sensor needs no library patch of its own, but it
+goes only on a connection that was offered the energy model. If it fails, the energy model goes on without it. Test:
+projection-tools' `aatest` (`AaLevelTest`).
+
 ### Automatic battery preconditioning (Android Auto)
 
 The same `Precondition`, fed from Google Maps. `Aa.Watcher` (a thread started in `Aa.started`, ended in `Aa.stopped`) reads
