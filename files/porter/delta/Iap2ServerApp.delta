@@ -2727,7 +2727,7 @@ N Lepp/ev/Ev$2; epp/ev/Ev$2.smali 62
     return-void
 .end method
 
-N Lepp/ev/Ev; epp/ev/Ev.smali 1569
+N Lepp/ev/Ev; epp/ev/Ev.smali 1600
 .class public final Lepp/ev/Ev;
 .super Ljava/lang/Object;
 .source "Ev.java"
@@ -3518,191 +3518,189 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1569
 .end method
 
 .method public static noti(IIILjava/lang/Object;)V
-    .registers 13
+    .registers 12
 
     const-string p1, "CarPlayEV next stop: type "
 
-    const-string p2, "guidance state "
+    const/16 p2, 0xf
 
-    const/16 v0, 0xf
+    if-eq p0, p2, :cond_ef
 
-    if-eq p0, v0, :cond_f5
+    const/16 p2, 0x35
 
-    const/16 v0, 0x35
+    if-ne p0, p2, :cond_c
 
-    if-ne p0, v0, :cond_e
+    goto/16 :goto_ef
 
-    goto/16 :goto_f5
+    :cond_c
+    sget-object p2, Lepp/ev/Ev;->precondition:Lepp/ev/Precondition;
 
-    :cond_e
-    sget-object v0, Lepp/ev/Ev;->precondition:Lepp/ev/Precondition;
+    if-eqz p2, :cond_ee
 
-    if-eqz v0, :cond_f4
+    const/16 v0, 0x78
 
-    const/16 v1, 0x78
-
-    if-ne p0, v1, :cond_f4
+    if-ne p0, v0, :cond_ee
 
     instance-of p0, p3, Landroid/os/Parcel;
 
-    if-nez p0, :cond_1c
+    if-nez p0, :cond_1a
 
-    goto/16 :goto_f4
+    goto/16 :goto_ee
 
-    :cond_1c
-    :try_start_1c
+    :cond_1a
+    :try_start_1a
     check-cast p3, Landroid/os/Parcel;
 
     const/4 p0, 0x3
 
-    new-array v1, p0, [J
+    new-array v0, p0, [J
 
-    fill-array-data v1, :array_fa
+    fill-array-data v0, :array_f4
 
     invoke-virtual {p3}, Landroid/os/Parcel;->dataPosition()I
 
-    move-result v2
-    :try_end_28
-    .catchall {:try_start_1c .. :try_end_28} :catchall_ea
+    move-result v1
+    :try_end_26
+    .catchall {:try_start_1a .. :try_end_26} :catchall_e4
 
-    const/4 v3, 0x0
+    const/4 v2, 0x0
 
-    :try_start_29
-    invoke-virtual {p3, v3}, Landroid/os/Parcel;->setDataPosition(I)V
-
-    const/4 v4, 0x1
-
-    invoke-static {p3, v1, v4}, Lepp/ev/Ev;->items(Landroid/os/Parcel;[JZ)V
-    :try_end_30
-    .catchall {:try_start_29 .. :try_end_30} :catchall_e5
-
-    :try_start_30
+    :try_start_27
     invoke-virtual {p3, v2}, Landroid/os/Parcel;->setDataPosition(I)V
+
+    const/4 v3, 0x1
+
+    invoke-static {p3, v0, v3}, Lepp/ev/Ev;->items(Landroid/os/Parcel;[JZ)V
+    :try_end_2e
+    .catchall {:try_start_27 .. :try_end_2e} :catchall_df
+
+    :try_start_2e
+    invoke-virtual {p3, v1}, Landroid/os/Parcel;->setDataPosition(I)V
 
     sget-object p3, Lepp/ev/Ev;->NONE:Ljava/lang/Object;
 
     monitor-enter p3
-    :try_end_36
-    .catchall {:try_start_30 .. :try_end_36} :catchall_ea
+    :try_end_34
+    .catchall {:try_start_2e .. :try_end_34} :catchall_e4
 
-    :try_start_36
-    aget-wide v5, v1, v3
+    :try_start_34
+    aget-wide v4, v0, v2
 
-    const-wide/high16 v7, -0x8000000000000000L
+    const-wide/high16 v6, -0x8000000000000000L
 
-    cmp-long v2, v5, v7
+    cmp-long v1, v4, v6
 
-    if-eqz v2, :cond_41
+    if-eqz v1, :cond_3f
 
-    long-to-int v2, v5
+    long-to-int v1, v4
 
-    sput v2, Lepp/ev/Ev;->guidance:I
+    sput v1, Lepp/ev/Ev;->guidance:I
 
-    :cond_41
-    aget-wide v5, v1, v4
+    :cond_3f
+    aget-wide v4, v0, v3
 
-    cmp-long v2, v5, v7
+    cmp-long v1, v4, v6
 
-    if-eqz v2, :cond_4d
+    if-eqz v1, :cond_4b
 
-    invoke-static {v5, v6}, Lepp/ev/Ev;->cap(J)I
-
-    move-result v2
-
-    sput v2, Lepp/ev/Ev;->seconds:I
-
-    :cond_4d
-    const/4 v2, 0x2
-
-    aget-wide v5, v1, v2
-
-    cmp-long v1, v5, v7
-
-    if-eqz v1, :cond_5a
-
-    invoke-static {v5, v6}, Lepp/ev/Ev;->cap(J)I
+    invoke-static {v4, v5}, Lepp/ev/Ev;->cap(J)I
 
     move-result v1
 
-    sput v1, Lepp/ev/Ev;->meters:I
+    sput v1, Lepp/ev/Ev;->seconds:I
 
-    :cond_5a
-    sget v1, Lepp/ev/Ev;->guidance:I
+    :cond_4b
+    const/4 v1, 0x2
 
-    if-eqz v1, :cond_cc
+    aget-wide v4, v0, v1
 
-    if-ne v1, v2, :cond_61
+    cmp-long v0, v4, v6
 
-    goto :goto_cc
+    if-eqz v0, :cond_58
 
-    :cond_61
-    if-eq v1, v4, :cond_65
+    invoke-static {v4, v5}, Lepp/ev/Ev;->cap(J)I
+
+    move-result v0
+
+    sput v0, Lepp/ev/Ev;->meters:I
+
+    :cond_58
+    sget v0, Lepp/ev/Ev;->guidance:I
+
+    if-eqz v0, :cond_ca
+
+    if-ne v0, v1, :cond_5f
+
+    goto :goto_ca
+
+    :cond_5f
+    if-eq v0, v3, :cond_63
 
     monitor-exit p3
 
     return-void
 
-    :cond_65
-    sget-boolean p2, Lepp/ev/Ev;->loaded:Z
+    :cond_63
+    sget-boolean v0, Lepp/ev/Ev;->loaded:Z
 
-    if-nez p2, :cond_6b
+    if-nez v0, :cond_69
 
     monitor-exit p3
 
     return-void
 
-    :cond_6b
+    :cond_69
     invoke-static {}, Lorg/egmp/carplay/ev/app/NativeBridge;->rgEv()[I
 
-    move-result-object p2
+    move-result-object v0
 
-    if-eqz p2, :cond_ca
+    if-eqz v0, :cond_c8
 
-    array-length v1, p2
+    array-length v4, v0
 
     const/4 v5, 0x5
 
-    if-lt v1, v5, :cond_ca
+    if-lt v4, v5, :cond_c8
 
-    aget v1, p2, v3
+    aget v4, v0, v2
 
     sget v5, Lepp/ev/Ev;->rgSeen:I
 
-    if-eq v1, v5, :cond_b8
+    if-eq v4, v5, :cond_b6
 
-    sput v1, Lepp/ev/Ev;->rgSeen:I
+    sput v4, Lepp/ev/Ev;->rgSeen:I
 
-    sget-object v1, Lepp/ev/Ev;->mod:Lepp/ev/Mod;
+    sget-object v4, Lepp/ev/Ev;->mod:Lepp/ev/Mod;
 
-    if-eqz v1, :cond_b8
+    if-eqz v4, :cond_b6
 
     new-instance v5, Ljava/lang/StringBuilder;
 
     invoke-direct {v5, p1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    aget p1, p2, v4
+    aget p1, v0, v3
 
     invoke-virtual {v5, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    aget p1, p2, v2
+    aget p1, v0, v1
 
-    if-ne p1, v4, :cond_92
+    if-ne p1, v3, :cond_90
 
     const-string p1, " DC"
 
-    goto :goto_94
+    goto :goto_92
 
-    :cond_92
+    :cond_90
     const-string p1, ""
 
-    :goto_94
+    :goto_92
     invoke-virtual {v5, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string p1, " "
 
     invoke-virtual {v5, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    aget p0, p2, p0
+    aget p0, v0, p0
 
     invoke-virtual {v5, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
@@ -3712,7 +3710,7 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1569
 
     const/4 p0, 0x4
 
-    aget p0, p2, p0
+    aget p0, v0, p0
 
     invoke-virtual {v5, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
@@ -3724,98 +3722,98 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1569
 
     move-result-object p0
 
-    invoke-virtual {v1, p0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
+    invoke-virtual {v4, p0}, Lepp/ev/Mod;->log(Ljava/lang/String;)V
 
-    :cond_b8
-    aget p0, p2, v4
+    :cond_b6
+    aget p0, v0, v3
 
-    if-lt p0, v2, :cond_c1
+    if-lt p0, v1, :cond_bf
 
-    aget p0, p2, v2
+    aget p0, v0, v1
 
-    if-ne p0, v4, :cond_c1
+    if-ne p0, v3, :cond_bf
 
-    const/4 v3, 0x1
+    const/4 v2, 0x1
 
-    :cond_c1
+    :cond_bf
     sget p0, Lepp/ev/Ev;->meters:I
 
     sget p1, Lepp/ev/Ev;->seconds:I
 
-    const-string p2, "carplay"
+    const-string v0, "carplay"
 
-    invoke-virtual {v0, v3, p0, p1, p2}, Lepp/ev/Precondition;->update(ZIILjava/lang/String;)V
+    invoke-virtual {p2, v2, p0, p1, v0}, Lepp/ev/Precondition;->update(ZIILjava/lang/String;)V
 
-    :cond_ca
+    :cond_c8
     monitor-exit p3
 
-    goto :goto_f4
+    goto :goto_ee
 
-    :cond_cc
-    :goto_cc
-    new-instance p0, Ljava/lang/StringBuilder;
+    :cond_ca
+    :goto_ca
+    if-nez v0, :cond_d2
 
-    invoke-direct {p0, p2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    const-string p0, "guidance state 0"
 
-    sget p1, Lepp/ev/Ev;->guidance:I
+    invoke-virtual {p2, p0}, Lepp/ev/Precondition;->gap(Ljava/lang/String;)V
 
-    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    goto :goto_d7
 
-    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    :cond_d2
+    const-string p0, "guidance state 2"
 
-    move-result-object p0
+    invoke-virtual {p2, p0}, Lepp/ev/Precondition;->stop(Ljava/lang/String;)V
 
-    invoke-virtual {v0, p0}, Lepp/ev/Precondition;->stop(Ljava/lang/String;)V
-
+    :goto_d7
     invoke-static {}, Lepp/ev/Ev;->clearNext()V
 
     monitor-exit p3
 
     return-void
 
-    :catchall_e2
+    :catchall_dc
     move-exception p0
 
     monitor-exit p3
-    :try_end_e4
-    .catchall {:try_start_36 .. :try_end_e4} :catchall_e2
+    :try_end_de
+    .catchall {:try_start_34 .. :try_end_de} :catchall_dc
 
-    :try_start_e4
+    :try_start_de
     throw p0
 
-    :catchall_e5
+    :catchall_df
     move-exception p0
 
-    invoke-virtual {p3, v2}, Landroid/os/Parcel;->setDataPosition(I)V
+    invoke-virtual {p3, v1}, Landroid/os/Parcel;->setDataPosition(I)V
 
     throw p0
-    :try_end_ea
-    .catchall {:try_start_e4 .. :try_end_ea} :catchall_ea
+    :try_end_e4
+    .catchall {:try_start_de .. :try_end_e4} :catchall_e4
 
-    :catchall_ea
+    :catchall_e4
     move-exception p0
 
     sget-object p1, Lepp/ev/Ev;->mod:Lepp/ev/Mod;
 
-    if-eqz p1, :cond_f4
+    if-eqz p1, :cond_ee
 
     const-string p2, "CarPlayEV route guidance update"
 
     invoke-virtual {p1, p2, p0}, Lepp/ev/Mod;->error(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    :cond_f4
-    :goto_f4
+    :cond_ee
+    :goto_ee
     return-void
 
-    :cond_f5
-    :goto_f5
+    :cond_ef
+    :goto_ef
     invoke-static {p0}, Lorg/egmp/carplay/ev/app/AppProvider;->posted(I)V
 
     return-void
 
     nop
 
-    :array_fa
+    :array_f4
     .array-data 8
         -0x8000000000000000L
         -0x8000000000000000L
@@ -3852,6 +3850,39 @@ N Lepp/ev/Ev; epp/ev/Ev.smali 1569
     add-int/2addr p0, p1
 
     return p0
+.end method
+
+.method public static rgLost(Ljava/lang/String;)V
+    .registers 2
+
+    sget-object v0, Lepp/ev/Ev;->precondition:Lepp/ev/Precondition;
+
+    if-nez v0, :cond_5
+
+    return-void
+
+    :cond_5
+    invoke-virtual {v0, p0}, Lepp/ev/Precondition;->gap(Ljava/lang/String;)V
+
+    sget-object p0, Lepp/ev/Ev;->NONE:Ljava/lang/Object;
+
+    monitor-enter p0
+
+    :try_start_b
+    invoke-static {}, Lepp/ev/Ev;->clearNext()V
+
+    monitor-exit p0
+
+    return-void
+
+    :catchall_10
+    move-exception v0
+
+    monitor-exit p0
+    :try_end_12
+    .catchall {:try_start_b .. :try_end_12} :catchall_10
+
+    throw v0
 .end method
 
 .method public static rgParams(Landroid/os/Parcel;)V
@@ -5706,7 +5737,7 @@ N Lepp/ev/Precondition$ReflectCar; epp/ev/Precondition$ReflectCar.smali 530
     return-void
 .end method
 
-N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
+N Lepp/ev/Precondition; epp/ev/Precondition.smali 1091
 .class public final Lepp/ev/Precondition;
 .super Ljava/lang/Object;
 .source "Precondition.java"
@@ -5723,9 +5754,9 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
 
 # static fields
-.field static final ACTIVATION_MS:J = 0x1d4c0L
-
 .field static final ARRIVED_M:I = 0x12c
+
+.field static final HOLD_MS:J = 0xea60L
 
 .field static final KEEP_MS:J = 0x1388L
 
@@ -5743,6 +5774,8 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
 .field static final STALE_MS:J = 0x927c0L
 
+.field static final START_MIN:I = 0x3c
+
 .field static final TAG:Ljava/lang/String; = "CarPlayEV precondition: "
 
 .field static final TICK_MS:J = 0xbb8L
@@ -5754,6 +5787,8 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 .field private blocked:Z
 
 .field private final car:Lepp/ev/Precondition$Car;
+
+.field private goneAt:J
 
 .field private heardAt:J
 
@@ -5900,7 +5935,7 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     const-string v0, "the car is not READY"
 
-    goto :goto_28
+    goto :goto_31
 
     :cond_1b
     if-ltz v1, :cond_22
@@ -5909,22 +5944,33 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     const-string v0, "Battery Conditioning is off in the car\'s EV settings"
 
-    goto :goto_28
+    goto :goto_31
 
     :cond_22
     if-ne v2, v4, :cond_27
 
     const-string v0, "the car is already conditioning"
 
-    goto :goto_28
+    goto :goto_31
 
     :cond_27
+    iget v0, p0, Lepp/ev/Precondition;->min:I
+
+    const/16 v1, 0x3c
+
+    if-le v0, v1, :cond_30
+
+    const-string v0, "the charger is more than 60 min away"
+
+    goto :goto_31
+
+    :cond_30
     const/4 v0, 0x0
 
-    :goto_28
+    :goto_31
     const-string v1, "waiting"
 
-    if-eqz v0, :cond_4a
+    if-eqz v0, :cond_53
 
     iget-object p1, p0, Lepp/ev/Precondition;->refused:Ljava/lang/String;
 
@@ -5932,7 +5978,7 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     move-result p1
 
-    if-nez p1, :cond_45
+    if-nez p1, :cond_4e
 
     new-instance p1, Ljava/lang/StringBuilder;
 
@@ -5948,14 +5994,14 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     invoke-direct {p0, p1}, Lepp/ev/Precondition;->log(Ljava/lang/String;)V
 
-    :cond_45
+    :cond_4e
     iput-object v0, p0, Lepp/ev/Precondition;->refused:Ljava/lang/String;
 
     iput-object v1, p0, Lepp/ev/Precondition;->state:Ljava/lang/String;
 
     return-void
 
-    :cond_4a
+    :cond_53
     const-string v0, ""
 
     iput-object v0, p0, Lepp/ev/Precondition;->refused:Ljava/lang/String;
@@ -6000,11 +6046,11 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     iput-wide p1, p0, Lepp/ev/Precondition;->startedAt:J
 
-    if-gez v2, :cond_7d
+    if-gez v2, :cond_86
 
     const-string v1, "requested"
 
-    :cond_7d
+    :cond_86
     iput-object v1, p0, Lepp/ev/Precondition;->state:Ljava/lang/String;
 
     new-instance p1, Ljava/lang/StringBuilder;
@@ -6077,29 +6123,19 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     iget-object v0, p0, Lepp/ev/Precondition;->state:Ljava/lang/String;
 
-    const-string v1, "timed_out"
-
-    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-nez v0, :cond_35
-
-    iget-object v0, p0, Lepp/ev/Precondition;->state:Ljava/lang/String;
-
     const-string v1, "ended"
 
     invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
 
-    if-nez v0, :cond_35
+    if-nez v0, :cond_2b
 
     const-string v0, "off"
 
     iput-object v0, p0, Lepp/ev/Precondition;->state:Ljava/lang/String;
 
-    :cond_35
+    :cond_2b
     const-string v0, ""
 
     iput-object v0, p0, Lepp/ev/Precondition;->refused:Ljava/lang/String;
@@ -6112,7 +6148,7 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 .end method
 
 .method private watch(J)V
-    .registers 8
+    .registers 6
 
     iget-object v0, p0, Lepp/ev/Precondition;->car:Lepp/ev/Precondition$Car;
 
@@ -6120,18 +6156,13 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     move-result v0
 
-    if-gez v0, :cond_9
-
-    return-void
-
-    :cond_9
     const/4 v1, 0x1
 
-    if-ne v0, v1, :cond_33
+    if-ne v0, v1, :cond_30
 
     iget-boolean v2, p0, Lepp/ev/Precondition;->lit:Z
 
-    if-nez v2, :cond_33
+    if-nez v2, :cond_30
 
     iput-boolean v1, p0, Lepp/ev/Precondition;->lit:Z
 
@@ -6165,22 +6196,22 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     invoke-direct {p0, p1}, Lepp/ev/Precondition;->log(Ljava/lang/String;)V
 
-    goto :goto_67
+    goto :goto_47
 
-    :cond_33
-    const/4 v2, 0x0
+    :cond_30
+    if-nez v0, :cond_47
 
-    if-nez v0, :cond_4b
+    iget-boolean p1, p0, Lepp/ev/Precondition;->lit:Z
 
-    iget-boolean v3, p0, Lepp/ev/Precondition;->lit:Z
-
-    if-eqz v3, :cond_4b
+    if-eqz p1, :cond_47
 
     const-string p1, "the car ended it (indicator off)"
 
     invoke-direct {p0, p1}, Lepp/ev/Precondition;->log(Ljava/lang/String;)V
 
-    iput-boolean v2, p0, Lepp/ev/Precondition;->wanted:Z
+    const/4 p1, 0x0
+
+    iput-boolean p1, p0, Lepp/ev/Precondition;->wanted:Z
 
     iput-boolean v1, p0, Lepp/ev/Precondition;->blocked:Z
 
@@ -6190,37 +6221,8 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     iput-object p1, p0, Lepp/ev/Precondition;->state:Ljava/lang/String;
 
-    goto :goto_67
-
-    :cond_4b
-    if-nez v0, :cond_67
-
-    iget-wide v3, p0, Lepp/ev/Precondition;->startedAt:J
-
-    sub-long/2addr p1, v3
-
-    const-wide/32 v3, 0x1d4c0
-
-    cmp-long v0, p1, v3
-
-    if-ltz v0, :cond_67
-
-    const-string p1, "the car\'s indicator didn\'t come on within 2 min"
-
-    invoke-direct {p0, p1}, Lepp/ev/Precondition;->log(Ljava/lang/String;)V
-
-    iput-boolean v2, p0, Lepp/ev/Precondition;->wanted:Z
-
-    iput-boolean v1, p0, Lepp/ev/Precondition;->blocked:Z
-
-    invoke-direct {p0}, Lepp/ev/Precondition;->stopNow()V
-
-    const-string p1, "timed_out"
-
-    iput-object p1, p0, Lepp/ev/Precondition;->state:Ljava/lang/String;
-
-    :cond_67
-    :goto_67
+    :cond_47
+    :goto_47
     return-void
 .end method
 
@@ -6318,8 +6320,68 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
     throw v0
 .end method
 
+.method public declared-synchronized gap(Ljava/lang/String;)V
+    .registers 5
+
+    const-string v0, "gap: "
+
+    monitor-enter p0
+
+    :try_start_3
+    iget-boolean v1, p0, Lepp/ev/Precondition;->wanted:Z
+    :try_end_5
+    .catchall {:try_start_3 .. :try_end_5} :catchall_27
+
+    if-nez v1, :cond_9
+
+    monitor-exit p0
+
+    return-void
+
+    :cond_9
+    const/4 v1, 0x0
+
+    :try_start_a
+    iput-boolean v1, p0, Lepp/ev/Precondition;->wanted:Z
+
+    iput-boolean v1, p0, Lepp/ev/Precondition;->blocked:Z
+
+    iget-object v1, p0, Lepp/ev/Precondition;->car:Lepp/ev/Precondition$Car;
+
+    invoke-interface {v1}, Lepp/ev/Precondition$Car;->now()J
+
+    move-result-wide v1
+
+    iput-wide v1, p0, Lepp/ev/Precondition;->goneAt:J
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-direct {p0, p1}, Lepp/ev/Precondition;->log(Ljava/lang/String;)V
+    :try_end_25
+    .catchall {:try_start_a .. :try_end_25} :catchall_27
+
+    monitor-exit p0
+
+    return-void
+
+    :catchall_27
+    move-exception p1
+
+    monitor-exit p0
+
+    throw p1
+.end method
+
 .method declared-synchronized reconcile()V
-    .registers 8
+    .registers 10
 
     monitor-enter p0
 
@@ -6332,17 +6394,19 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     iget-boolean v2, p0, Lepp/ev/Precondition;->active:Z
 
-    if-eqz v2, :cond_1e
+    const-wide/32 v3, 0xea60
 
-    iget-wide v2, p0, Lepp/ev/Precondition;->heardAt:J
+    if-eqz v2, :cond_25
 
-    sub-long v2, v0, v2
+    iget-wide v5, p0, Lepp/ev/Precondition;->heardAt:J
 
-    const-wide/32 v4, 0x927c0
+    sub-long v5, v0, v5
 
-    cmp-long v6, v2, v4
+    const-wide/32 v7, 0x927c0
 
-    if-ltz v6, :cond_1e
+    cmp-long v2, v5, v7
+
+    if-ltz v2, :cond_25
 
     const-string v2, "no update for 10 min"
 
@@ -6352,52 +6416,63 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     iput-boolean v2, p0, Lepp/ev/Precondition;->wanted:Z
 
-    :cond_1e
-    iget-boolean v2, p0, Lepp/ev/Precondition;->wanted:Z
+    sub-long v5, v0, v3
 
-    if-nez v2, :cond_2b
+    iput-wide v5, p0, Lepp/ev/Precondition;->goneAt:J
 
-    iget-boolean v0, p0, Lepp/ev/Precondition;->active:Z
-
-    if-eqz v0, :cond_29
-
-    invoke-direct {p0}, Lepp/ev/Precondition;->stopNow()V
-    :try_end_29
-    .catch Ljava/lang/RuntimeException; {:try_start_1 .. :try_end_29} :catch_5c
-    .catchall {:try_start_1 .. :try_end_29} :catchall_5a
-
-    :cond_29
-    monitor-exit p0
-
-    return-void
-
-    :cond_2b
-    :try_start_2b
+    :cond_25
     iget-boolean v2, p0, Lepp/ev/Precondition;->active:Z
-
-    if-nez v2, :cond_38
-
-    iget-boolean v2, p0, Lepp/ev/Precondition;->blocked:Z
 
     if-nez v2, :cond_36
 
-    invoke-direct {p0, v0, v1}, Lepp/ev/Precondition;->startNow(J)V
-    :try_end_36
-    .catch Ljava/lang/RuntimeException; {:try_start_2b .. :try_end_36} :catch_5c
-    .catchall {:try_start_2b .. :try_end_36} :catchall_5a
+    iget-boolean v2, p0, Lepp/ev/Precondition;->wanted:Z
 
-    :cond_36
+    if-eqz v2, :cond_34
+
+    iget-boolean v2, p0, Lepp/ev/Precondition;->blocked:Z
+
+    if-nez v2, :cond_34
+
+    invoke-direct {p0, v0, v1}, Lepp/ev/Precondition;->startNow(J)V
+    :try_end_34
+    .catch Ljava/lang/RuntimeException; {:try_start_1 .. :try_end_34} :catch_6b
+    .catchall {:try_start_1 .. :try_end_34} :catchall_69
+
+    :cond_34
     monitor-exit p0
 
     return-void
 
-    :cond_38
-    :try_start_38
+    :cond_36
+    :try_start_36
+    iget-boolean v2, p0, Lepp/ev/Precondition;->wanted:Z
+
+    if-nez v2, :cond_47
+
+    iget-wide v5, p0, Lepp/ev/Precondition;->goneAt:J
+
+    sub-long v5, v0, v5
+
+    cmp-long v2, v5, v3
+
+    if-ltz v2, :cond_47
+
+    invoke-direct {p0}, Lepp/ev/Precondition;->stopNow()V
+    :try_end_45
+    .catch Ljava/lang/RuntimeException; {:try_start_36 .. :try_end_45} :catch_6b
+    .catchall {:try_start_36 .. :try_end_45} :catchall_69
+
+    monitor-exit p0
+
+    return-void
+
+    :cond_47
+    :try_start_47
     invoke-direct {p0, v0, v1}, Lepp/ev/Precondition;->watch(J)V
 
     iget-boolean v2, p0, Lepp/ev/Precondition;->active:Z
 
-    if-eqz v2, :cond_66
+    if-eqz v2, :cond_75
 
     iget-wide v2, p0, Lepp/ev/Precondition;->keptAt:J
 
@@ -6407,7 +6482,7 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     cmp-long v6, v2, v4
 
-    if-ltz v6, :cond_66
+    if-ltz v6, :cond_75
 
     iget-object v2, p0, Lepp/ev/Precondition;->car:Lepp/ev/Precondition$Car;
 
@@ -6422,38 +6497,38 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
     invoke-interface {v2, v3}, Lepp/ev/Precondition$Car;->time(I)V
 
     iput-wide v0, p0, Lepp/ev/Precondition;->keptAt:J
-    :try_end_59
-    .catch Ljava/lang/RuntimeException; {:try_start_38 .. :try_end_59} :catch_5c
-    .catchall {:try_start_38 .. :try_end_59} :catchall_5a
+    :try_end_68
+    .catch Ljava/lang/RuntimeException; {:try_start_47 .. :try_end_68} :catch_6b
+    .catchall {:try_start_47 .. :try_end_68} :catchall_69
 
-    goto :goto_66
+    goto :goto_75
 
-    :catchall_5a
+    :catchall_69
     move-exception v0
 
-    goto :goto_68
+    goto :goto_77
 
-    :catch_5c
+    :catch_6b
     move-exception v0
 
-    :try_start_5d
+    :try_start_6c
     iget-object v1, p0, Lepp/ev/Precondition;->mod:Lepp/ev/Mod;
 
-    if-eqz v1, :cond_66
+    if-eqz v1, :cond_75
 
     const-string v2, "CarPlayEV precondition: car"
 
     invoke-virtual {v1, v2, v0}, Lepp/ev/Mod;->error(Ljava/lang/String;Ljava/lang/Throwable;)V
-    :try_end_66
-    .catchall {:try_start_5d .. :try_end_66} :catchall_5a
+    :try_end_75
+    .catchall {:try_start_6c .. :try_end_75} :catchall_69
 
-    :cond_66
-    :goto_66
+    :cond_75
+    :goto_75
     monitor-exit p0
 
     return-void
 
-    :goto_68
+    :goto_77
     monitor-exit p0
 
     throw v0
@@ -6482,7 +6557,7 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 .end method
 
 .method public stop(Ljava/lang/String;)V
-    .registers 4
+    .registers 7
 
     const-string v0, "stop wanted: "
 
@@ -6508,6 +6583,18 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     iput-boolean v1, p0, Lepp/ev/Precondition;->blocked:Z
 
+    iget-object v1, p0, Lepp/ev/Precondition;->car:Lepp/ev/Precondition$Car;
+
+    invoke-interface {v1}, Lepp/ev/Precondition$Car;->now()J
+
+    move-result-wide v1
+
+    const-wide/32 v3, 0xea60
+
+    sub-long/2addr v1, v3
+
+    iput-wide v1, p0, Lepp/ev/Precondition;->goneAt:J
+
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -6521,8 +6608,8 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
     invoke-direct {p0, p1}, Lepp/ev/Precondition;->log(Ljava/lang/String;)V
 
     monitor-exit p0
-    :try_end_22
-    .catchall {:try_start_3 .. :try_end_22} :catchall_2d
+    :try_end_2e
+    .catchall {:try_start_3 .. :try_end_2e} :catchall_39
 
     iget-object p1, p0, Lepp/ev/Precondition;->io:Ljava/util/concurrent/Executor;
 
@@ -6534,13 +6621,13 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     return-void
 
-    :catchall_2d
+    :catchall_39
     move-exception p1
 
-    :try_start_2e
+    :try_start_3a
     monitor-exit p0
-    :try_end_2f
-    .catchall {:try_start_2e .. :try_end_2f} :catchall_2d
+    :try_end_3b
+    .catchall {:try_start_3a .. :try_end_3b} :catchall_39
 
     throw p1
 .end method
@@ -6560,7 +6647,7 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 .end method
 
 .method public update(ZIILjava/lang/String;)V
-    .registers 8
+    .registers 9
 
     const-string v0, "next stop is a DC charger ("
 
@@ -6640,7 +6727,7 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     if-ne v1, p2, :cond_45
 
-    if-nez p2, :cond_7b
+    if-nez p2, :cond_88
 
     monitor-exit p0
 
@@ -6649,7 +6736,23 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
     :cond_45
     iput-boolean v1, p0, Lepp/ev/Precondition;->wanted:Z
 
-    if-eqz v1, :cond_71
+    if-eqz p1, :cond_50
+
+    iget-wide p2, p0, Lepp/ev/Precondition;->heardAt:J
+
+    const-wide/32 v2, 0xea60
+
+    sub-long/2addr p2, v2
+
+    goto :goto_52
+
+    :cond_50
+    iget-wide p2, p0, Lepp/ev/Precondition;->heardAt:J
+
+    :goto_52
+    iput-wide p2, p0, Lepp/ev/Precondition;->goneAt:J
+
+    if-eqz v1, :cond_7e
 
     new-instance p1, Ljava/lang/StringBuilder;
 
@@ -6683,25 +6786,25 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     move-result-object p1
 
-    goto :goto_78
+    goto :goto_85
 
-    :cond_71
-    if-eqz p1, :cond_76
+    :cond_7e
+    if-eqz p1, :cond_83
 
     const-string p1, "within 300 m of the charger"
 
-    goto :goto_78
+    goto :goto_85
 
-    :cond_76
+    :cond_83
     const-string p1, "next stop is not a DC charger"
 
-    :goto_78
+    :goto_85
     invoke-direct {p0, p1}, Lepp/ev/Precondition;->log(Ljava/lang/String;)V
 
-    :cond_7b
+    :cond_88
     monitor-exit p0
-    :try_end_7c
-    .catchall {:try_start_3 .. :try_end_7c} :catchall_8a
+    :try_end_89
+    .catchall {:try_start_3 .. :try_end_89} :catchall_97
 
     iget-object p1, p0, Lepp/ev/Precondition;->io:Ljava/util/concurrent/Executor;
 
@@ -6715,13 +6818,13 @@ N Lepp/ev/Precondition; epp/ev/Precondition.smali 1019
 
     return-void
 
-    :catchall_8a
+    :catchall_97
     move-exception p1
 
-    :try_start_8b
+    :try_start_98
     monitor-exit p0
-    :try_end_8c
-    .catchall {:try_start_8b .. :try_end_8c} :catchall_8a
+    :try_end_99
+    .catchall {:try_start_98 .. :try_end_99} :catchall_97
 
     throw p1
 .end method
@@ -7781,7 +7884,7 @@ N Lorg/egmp/carplay/ev/app/AppProvider$1; org/egmp/carplay/ev/app/AppProvider$1.
     .line 23
     const-string v0, "phone disconnected"
 
-    invoke-static {v0}, Lepp/ev/Ev;->rgStop(Ljava/lang/String;)V
+    invoke-static {v0}, Lepp/ev/Ev;->rgLost(Ljava/lang/String;)V
 
     iget-object v0, p0, Lorg/egmp/carplay/ev/app/AppProvider$1;->this$0:Lorg/egmp/carplay/ev/app/AppProvider;
 
@@ -7839,7 +7942,7 @@ N Lorg/egmp/carplay/ev/app/AppProvider$1; org/egmp/carplay/ev/app/AppProvider$1.
 
     const-string p1, "session ended"
 
-    invoke-static {p1}, Lepp/ev/Ev;->rgStop(Ljava/lang/String;)V
+    invoke-static {p1}, Lepp/ev/Ev;->rgLost(Ljava/lang/String;)V
 
     iget-object p1, p0, Lorg/egmp/carplay/ev/app/AppProvider$1;->this$0:Lorg/egmp/carplay/ev/app/AppProvider;
 
@@ -18763,6 +18866,7 @@ R Lepp/ev/Ev; powerService:Ljava/lang/Object;
 R Lepp/ev/Ev; powerWait:Ljava/lang/Thread;
 R Lepp/ev/Ev; precondition:Lepp/ev/Precondition;
 R Lepp/ev/Ev; rgCount(IZZ)I
+R Lepp/ev/Ev; rgLost(Ljava/lang/String;)V
 R Lepp/ev/Ev; rgParams(Landroid/os/Parcel;)V
 R Lepp/ev/Ev; rgSeen:I
 R Lepp/ev/Ev; rgStop(Ljava/lang/String;)V
@@ -18822,6 +18926,8 @@ R Lepp/ev/Precondition; car:Lepp/ev/Precondition$Car;
 R Lepp/ev/Precondition; clamp(II)I
 R Lepp/ev/Precondition; create(Lepp/ev/Mod;)Lepp/ev/Precondition;
 R Lepp/ev/Precondition; ensureTimer()V
+R Lepp/ev/Precondition; gap(Ljava/lang/String;)V
+R Lepp/ev/Precondition; goneAt:J
 R Lepp/ev/Precondition; heardAt:J
 R Lepp/ev/Precondition; io:Ljava/util/concurrent/Executor;
 R Lepp/ev/Precondition; keptAt:J

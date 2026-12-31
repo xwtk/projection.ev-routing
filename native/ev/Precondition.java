@@ -15,8 +15,10 @@ import java.util.concurrent.TimeUnit;
  * The values are HMG-API's conditioning (Commands.conditioning, Hub): the HEV service takes the route distance (km), the
  * remaining time (min) and then the station event "2, 3" once; the distance and time alone repeat every 5 s while it runs
  * (the station event is the start, and repeating it kept the car from starting). Unreadable values never block a start.
- * Stops: the next stop is no longer a charger, within 300 m of it, guidance ended, the phone left, the setting off, the
- * process ending, or the car ended it. The car not taking it (indicator not on in time) stops it for the route.
+ * Asks from 60 min away. The car then picks when to heat, which can be over half an hour later, so an indicator that stays
+ * off is not a refusal.
+ * Stops: within 300 m of the charger, guidance ended, Android Auto or the process ending, or the car ended it. A gap (a
+ * reroute, the next stop not a charger, CarPlay's link lost) stops it only after HOLD_MS.
  */
 public final class Precondition {
     /** what the car lets this read and write; ReflectCar on the head unit, a fake in the test */
@@ -44,7 +46,11 @@ public final class Precondition {
     static final int KM_MAX = 2046, MIN_MAX = 1022, KM_OFF = 2047, MIN_OFF = 1023;
     static final int READY = 1, SETTING_ON = 2;
     static final int ARRIVED_M = 300;
-    static final long KEEP_MS = 5000, ACTIVATION_MS = 2 * 60000, STALE_MS = 10 * 60000, TICK_MS = 3000;
+    /** the furthest a start is known to work: the station event goes once, so not before */
+    static final int START_MIN = 60;
+    static final long KEEP_MS = 5000, STALE_MS = 10 * 60000, TICK_MS = 3000;
+    /** Apple Maps says "not active" for half a second in every reroute, and a lost wireless link is usually back in 10-20 s */
+    static final long HOLD_MS = 60000;
     static final String TAG = "CarPlayEV precondition: ";
 
     private final Car car;
@@ -59,8 +65,9 @@ public final class Precondition {
     private String source = "";
     private boolean active;
     private long startedAt, keptAt;
+    private long goneAt;           // when wanted went off; the hold runs from it
     private boolean lit;           // the car's indicator has been on since the start
-    private boolean blocked;       // timed out or ended by the car: no retry until the next charger stop
+    private boolean blocked;       // ended by the car: no retry until the next charger stop
     private String refused = "";   // the last start refusal logged
     private String state = "off";
 
@@ -113,6 +120,7 @@ public final class Precondition {
                 if (!wanted) return;
             } else {
                 wanted = charger;
+                goneAt = dcChargerNext ? heardAt - HOLD_MS : heardAt;   // arrived: no hold
                 log(charger ? "next stop is a DC charger (" + km + " km, " + min + " min, " + source + ")"
                         : dcChargerNext ? "within " + ARRIVED_M + " m of the charger" : "next stop is not a DC charger");
             }
@@ -125,12 +133,13 @@ public final class Precondition {
         ensureTimer();
     }
 
-    /** guidance ended, the phone left, the setting went off, the process is ending */
+    /** guidance ended, Android Auto left, the process is ending: at once */
     public void stop(String why) {
         synchronized (this) {
             if (!wanted && !active) return;
             wanted = false;
             blocked = false;
+            goneAt = car.now() - HOLD_MS;
             log("stop wanted: " + why);
         }
         io.execute(new Runnable() {
@@ -140,7 +149,16 @@ public final class Precondition {
         });
     }
 
-    /** the state for the EPP app: off, waiting, requested, active, timed_out, ended (what the car did last) */
+    /** the phone may be right back: the car's request goes on for HOLD_MS */
+    public synchronized void gap(String why) {
+        if (!wanted) return;
+        wanted = false;
+        blocked = false;
+        goneAt = car.now();
+        log("gap: " + why);
+    }
+
+    /** the state for the EPP app: off, waiting, requested, active, ended (what the car did last) */
     public synchronized String state() {
         return state;
     }
@@ -179,13 +197,14 @@ public final class Precondition {
             if (active && now - heardAt >= STALE_MS) {
                 log("no update for " + STALE_MS / 60000 + " min");
                 wanted = false;
-            }
-            if (!wanted) {
-                if (active) stopNow();
-                return;
+                goneAt = now - HOLD_MS;
             }
             if (!active) {
-                if (!blocked) startNow(now);
+                if (wanted && !blocked) startNow(now);
+                return;
+            }
+            if (!wanted && now - goneAt >= HOLD_MS) {
+                stopNow();
                 return;
             }
             watch(now);
@@ -203,7 +222,8 @@ public final class Precondition {
         int ready = car.ready(), setting = car.setting(), ind = car.indicator();
         String why = ready >= 0 && ready != READY ? "the car is not READY"
                 : setting >= 0 && setting != SETTING_ON ? "Battery Conditioning is off in the car's EV settings"
-                : ind == 1 ? "the car is already conditioning" : null;
+                : ind == 1 ? "the car is already conditioning"
+                : min > START_MIN ? "the charger is more than " + START_MIN + " min away" : null;
         if (why != null) {
             if (!why.equals(refused)) log("not started: " + why);
             refused = why;
@@ -230,15 +250,14 @@ public final class Precondition {
         car.station(0, 0);
         car.pause(130);
         active = false;
-        if (!state.equals("timed_out") && !state.equals("ended")) state = "off";
+        if (!state.equals("ended")) state = "off";
         refused = "";
         log("stopped");
     }
 
-    /** the car's indicator after a start: on in time, or not (a timeout); going off once on is the car ending it */
+    /** the car's indicator after a start: on when the car starts to heat; going off once on is the car ending it */
     private void watch(long now) {
         int ind = car.indicator();
-        if (ind < 0) return;   // can't tell: no deadline
         if (ind == 1 && !lit) {
             lit = true;
             state = "active";
@@ -249,12 +268,6 @@ public final class Precondition {
             blocked = true;
             stopNow();
             state = "ended";
-        } else if (ind == 0 && now - startedAt >= ACTIVATION_MS) {
-            log("the car's indicator didn't come on within " + ACTIVATION_MS / 60000 + " min");
-            wanted = false;
-            blocked = true;
-            stopNow();
-            state = "timed_out";
         }
     }
 

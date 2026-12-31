@@ -292,9 +292,11 @@ public final class Ev {
                 if (v[0] != Long.MIN_VALUE) guidance = (int) v[0];
                 if (v[1] != Long.MIN_VALUE) seconds = cap(v[1]);
                 if (v[2] != Long.MIN_VALUE) meters = cap(v[2]);
-                // 1 active; 0 not active and 2 arrived end it; loading, locating and rerouting (3-6) leave it as it is
+                // 1 active; 2 arrived ends it; loading, locating and rerouting (3-6) leave it as it is. 0 not active comes in
+                // every reroute (5, 0, 3, 1); at a route's end the head unit stops the updates too (rgStopped)
                 if (guidance == 0 || guidance == 2) {
-                    p.stop("guidance state " + guidance);
+                    if (guidance == 0) p.gap("guidance state 0");
+                    else p.stop("guidance state 2");
                     clearNext();
                     return;
                 }
@@ -317,11 +319,21 @@ public final class Ev {
         }
     }
 
-    /** Iap2SvcStopRouteGuidanceUpdate, first; the phone leaving and the service ending call it too */
+    /** Iap2SvcStopRouteGuidanceUpdate, first; the service ending calls it too */
     public static void rgStop(String why) {
         Precondition p = precondition;
         if (p == null) return;
         p.stop(why);
+        synchronized (NONE) {
+            clearNext();
+        }
+    }
+
+    /** the iPhone's link is gone, maybe for seconds */
+    public static void rgLost(String why) {
+        Precondition p = precondition;
+        if (p == null) return;
+        p.gap(why);
         synchronized (NONE) {
             clearNext();
         }

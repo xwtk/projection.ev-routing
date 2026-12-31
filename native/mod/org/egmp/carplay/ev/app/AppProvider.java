@@ -20,10 +20,10 @@ public final class AppProvider {
     private boolean closed;
     private final IIap2Listener listener=new IIap2Listener.Stub(){
         public void connected(int component,String serial){subscription.connected(component);}
-        public void disconnected(int component){Ev.rgStop("phone disconnected");if(subscription.disconnected(component))release();}
+        public void disconnected(int component){Ev.rgLost("phone disconnected");if(subscription.disconnected(component))release();}
         public void notify(int what,int a,int b,Iap2NotiMsg msg){
             if(what==15)begin();
-            else if(what==16){mod.log("CarPlayEV the iPhone stopped asking for battery updates");Ev.rgStop("session ended");subscription.stop();release();}
+            else if(what==16){mod.log("CarPlayEV the iPhone stopped asking for battery updates");Ev.rgLost("session ended");subscription.stop();release();}
         }
     };
     private AppProvider(Mod mod,Mod app,Object service,String profile) throws Exception {

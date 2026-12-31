@@ -11,7 +11,7 @@ detailed-desc="EV Routing:
 - Charging stops on the route
 - Battery warmed for fast charging (Google Maps needs Turn-by-Turn)
 On once installed; EPP can turn it off. Reads the car's own data."
-changelog="Steadier battery in Google Maps; charging state for Apple Maps"
+changelog="Battery warming no longer gives up early or stops on a reroute"
 os=any
 models=any
 depends=usb-handler@>=1.17.3,!enhanced.projection@<=3.99

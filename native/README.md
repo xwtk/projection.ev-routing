@@ -34,8 +34,10 @@ each component, and bin/livepatch lets libiap2session take them (a 6-entry copy 
 parameters 22-26; the cave hands them to `rg.c` (`rgEv()` = change count, stop type, DC, power W, arrival Wh). `Ev.noti` takes
 the guidance state, time and distance from the RouteGuidanceUpdate and calls `Precondition.update(stop type 2 or 3 and DC, ...)`.
 `Precondition` is HMG-API's conditioning: route km and minutes, then the station event once, the route values every 5 s, the
-stop as `2047, 1023, 0 0`; it is not started when the car isn't READY, the owner's setting is off or the car is already
-conditioning, and gives up when the indicator isn't on in 2 minutes. Test: `tools/addons/evtest` (README there).
+stop as `2047, 1023, 0 0`; it is not started when the car isn't READY, the owner's setting is off, the car is already
+conditioning or the charger is more than 60 minutes away. It then waits for as long as the route lasts: the car decides when
+to heat, and an EV6 took 14 and 33 minutes. A reroute, a next stop that isn't a charger or a lost CarPlay link stops it only
+after 60 s; arriving, the end of guidance and the end of an Android Auto session (HKMC_GPM can kill its own process) stop it at once. Tests: `tools/addons/evtest` (README there), `native/tests/PreconditionWaitTest.java`.
 
 ## Android Auto (`aa/`)
 
