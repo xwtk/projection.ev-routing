@@ -1,5 +1,6 @@
 package epp.ev;
 
+import java.util.ArrayDeque;
 import java.util.concurrent.Executor;
 
 // javac -cp <android.jar> -d out native/ev/Precondition.java native/ev/Mod.java native/tests/PreconditionWaitTest.java
@@ -14,13 +15,18 @@ public final class PreconditionWaitTest {
         if (args.length == 0) waitsForCar();
         if (args.length == 0 || args[0].equals("hold-keeps-qualified-route")) holdKeepsQualifiedRoute();
         if (args.length == 0 || args[0].equals("arrival-during-hold")) arrivalDuringHold();
-        if (args.length > 1 || (args.length == 1
-                && !args[0].equals("hold-keeps-qualified-route") && !args[0].equals("arrival-during-hold"))) {
-            throw new IllegalArgumentException("expected hold-keeps-qualified-route or arrival-during-hold");
+        if (args.length == 0 || args[0].equals("queued-arrival")) queuedArrivalClearsFirst();
+        if (args.length > 1 || (args.length == 1 && !args[0].equals("hold-keeps-qualified-route")
+                && !args[0].equals("arrival-during-hold") && !args[0].equals("queued-arrival"))) {
+            throw new IllegalArgumentException("expected hold-keeps-qualified-route, arrival-during-hold, or queued-arrival");
         }
     }
 
     private static Precondition newController() {
+        return newController(Runnable::run);
+    }
+
+    private static Precondition newController(Executor io) {
         now = 100000;
         indicator = 0;
         calls = "";
@@ -34,9 +40,7 @@ public final class PreconditionWaitTest {
             public long now() { return now; }
             public void pause(long ms) { now += ms; }
         };
-        return new Precondition(null, car, new Executor() {
-            public void execute(Runnable r) { r.run(); }
-        });
+        return new Precondition(null, car, io);
     }
 
     private static void waitsForCar() {
@@ -150,6 +154,26 @@ public final class PreconditionWaitTest {
         now += 5000;
         p.tick();
         assert calls.isEmpty() : "writes after arrival: " + calls;
+    }
+
+    private static void queuedArrivalClearsFirst() {
+        ArrayDeque<Runnable> queue = new ArrayDeque<>();
+        Precondition p = newController(queue::add);
+        p.update(true, 18000, 22 * 60, "carplay");
+        queue.remove().run();
+        assert take().equals("km 18 22 station23 ");
+
+        p.gap("guidance state 0");
+        now += 5000;
+        p.tick();
+        p.update(true, 299, 20, "carplay");
+        p.update(true, 280, 15, "carplay");
+        p.update(true, 45000, 36 * 60, "carplay");
+        while (!queue.isEmpty()) queue.remove().run();
+
+        String writes = take();
+        assert writes.equals("km 2047 1023 station00 km 45 36 station23 ")
+                : "arrival must clear once before starting the newer request: " + writes;
     }
 
     private static String take() {

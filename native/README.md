@@ -37,8 +37,9 @@ the guidance state, time and distance from the RouteGuidanceUpdate and calls `Pr
 stop as `2047, 1023, 0 0`; it is not started when the car isn't READY, the owner's setting is off, the car is already
 conditioning or the charger is more than 60 minutes away. It then waits for as long as the route lasts: the car decides when
 to heat, and an EV6 took 14 and 33 minutes. During a brief reroute, a non-charger update or a lost CarPlay link, keep the last
-charger distance and time for up to 60 s. Arrival clears the request even during that hold. Ending guidance or the Android
-Auto session also clears it without a hold. Test: `native/tests/PreconditionWaitTest.java`.
+charger distance and time for up to 60 s. Arrival clears that request before a newer stop can be announced, even when
+both updates reach the worker together. Ending guidance or the Android Auto session also clears it without a hold.
+Test: `native/tests/PreconditionWaitTest.java`.
 
 ## Android Auto (`aa/`)
 

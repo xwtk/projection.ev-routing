@@ -64,6 +64,7 @@ public final class Precondition {
     private long heardAt;
     private String source = "";
     private boolean active;
+    private boolean arrivalClearPending;   // a newer request cannot cancel the old route's clear
     private long startedAt, keptAt;
     private long goneAt;           // when wanted went off; the hold runs from it
     private boolean lit;           // the car's indicator has been on since the start
@@ -119,7 +120,9 @@ public final class Precondition {
                 if (secondsToStop >= 0) min = clamp((secondsToStop + 59) / 60, MIN_MAX);
             }
             if (!dcChargerNext) blocked = false;   // a new charger stop may try again
-            if (charger != wanted || (arrived && active)) {
+            boolean clearOnArrival = arrived && active;
+            if (charger != wanted || clearOnArrival) {
+                if (clearOnArrival) arrivalClearPending = true;
                 wanted = charger;
                 goneAt = dcChargerNext ? heardAt - HOLD_MS : heardAt;   // arrived: no hold
                 log(charger ? "next stop is a DC charger (" + km + " km, " + min + " min, " + source + ")"
@@ -199,6 +202,10 @@ public final class Precondition {
                 log("no update for " + STALE_MS / 60000 + " min");
                 wanted = false;
                 goneAt = now - HOLD_MS;
+            }
+            if (arrivalClearPending) {
+                stopNow();
+                arrivalClearPending = false;
             }
             if (!active) {
                 if (wanted && !blocked) startNow(now);
