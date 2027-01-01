@@ -36,8 +36,9 @@ the guidance state, time and distance from the RouteGuidanceUpdate and calls `Pr
 `Precondition` is HMG-API's conditioning: route km and minutes, then the station event once, the route values every 5 s, the
 stop as `2047, 1023, 0 0`; it is not started when the car isn't READY, the owner's setting is off, the car is already
 conditioning or the charger is more than 60 minutes away. It then waits for as long as the route lasts: the car decides when
-to heat, and an EV6 took 14 and 33 minutes. A reroute, a next stop that isn't a charger or a lost CarPlay link stops it only
-after 60 s; arriving, the end of guidance and the end of an Android Auto session (HKMC_GPM can kill its own process) stop it at once. Tests: `tools/addons/evtest` (README there), `native/tests/PreconditionWaitTest.java`.
+to heat, and an EV6 took 14 and 33 minutes. During a brief reroute, a non-charger update or a lost CarPlay link, keep the last
+charger distance and time for up to 60 s. Arrival clears the request even during that hold. Ending guidance or the Android
+Auto session also clears it without a hold. Test: `native/tests/PreconditionWaitTest.java`.
 
 ## Android Auto (`aa/`)
 

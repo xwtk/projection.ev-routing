@@ -112,18 +112,19 @@ public final class Precondition {
         synchronized (this) {
             heardAt = car.now();
             source = from == null ? "" : from;
-            boolean charger = dcChargerNext && (metersToStop < 0 || metersToStop >= ARRIVED_M);
-            if (metersToStop >= 0) km = clamp((metersToStop + 999) / 1000, KM_MAX);
-            if (secondsToStop >= 0) min = clamp((secondsToStop + 59) / 60, MIN_MAX);
+            boolean arrived = dcChargerNext && metersToStop >= 0 && metersToStop < ARRIVED_M;
+            boolean charger = dcChargerNext && !arrived;
+            if (charger) {
+                if (metersToStop >= 0) km = clamp((metersToStop + 999) / 1000, KM_MAX);
+                if (secondsToStop >= 0) min = clamp((secondsToStop + 59) / 60, MIN_MAX);
+            }
             if (!dcChargerNext) blocked = false;   // a new charger stop may try again
-            if (charger == wanted) {
-                if (!wanted) return;
-            } else {
+            if (charger != wanted || (arrived && active)) {
                 wanted = charger;
                 goneAt = dcChargerNext ? heardAt - HOLD_MS : heardAt;   // arrived: no hold
                 log(charger ? "next stop is a DC charger (" + km + " km, " + min + " min, " + source + ")"
-                        : dcChargerNext ? "within " + ARRIVED_M + " m of the charger" : "next stop is not a DC charger");
-            }
+                        : arrived ? "within " + ARRIVED_M + " m of the charger" : "next stop is not a DC charger");
+            } else if (!wanted) return;
         }
         io.execute(new Runnable() {
             public void run() {
