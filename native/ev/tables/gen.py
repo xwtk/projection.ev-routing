@@ -154,6 +154,8 @@ def main():
     generic = [sum(r[1][i] for r in lr) / len(lr) for i in range(len(SPEEDS_KMH))]
     gain = sum(r[2] for r in lr) / len(lr)
     loss = sum(r[3] for r in lr) / len(lr)
+    mass = [mean_config(r[0]["configs"])["etw_lb"] * 0.45359237 for r in rows]
+    mass.append(sum(kg for r, kg in zip(rows, mass) if r in lr) / len(lr))
 
     def arr(v, fmt="%.5f"):
         return "{" + ", ".join(fmt % x for x in v) + "}"
@@ -172,6 +174,8 @@ def main():
     j.append("    public static final String[] MODELS = {" + ", ".join('"%s"' % r[0]["model"] for r in rows) + ', ""};')
     j.append("    /** the largest battery, kWh, each table is for */")
     j.append("    public static final int[] MAX_KWH = " + arr([r[0]["max_kwh"] for r in rows] + [999], "%d") + ";")
+    j.append("    /** EPA's test weight (the car and about 136 kg in it), kg */")
+    j.append("    public static final int[] MASS_KG = " + arr(mass, "%.0f") + ";")
     j.append("    /** battery Wh per metre at SPEEDS_KMH, climate not included */")
     j.append("    public static final double[][] WH_PER_M = {")
     for r in rows:

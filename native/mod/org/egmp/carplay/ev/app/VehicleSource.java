@@ -130,12 +130,15 @@ public final class VehicleSource {
             pc.getMethod("readException").invoke(reply);return ((Integer)pc.getMethod("readInt").invoke(reply)).intValue();
         } finally {pc.getMethod("recycle").invoke(data);pc.getMethod("recycle").invoke(reply);}
     }
+    /** 1 charging, 0 not, -1 unknown, from CHG_STS (1 on AC and DC) and FAST_CHARGING (1 on DC); both read 0 while driving
+     *  (IONIQ 5, IONIQ 6 and EV6 drive logs, Open-HMG/projection-ev-routing issues 13, 22, 43 and 45) */
+    public static int charging(int status,int fast){return status==1 || fast==1?1:status==0 && fast==0?0:-1;}
     static int auxiliary(int c,int e,int b,int h){
         if(c<0 || c>=65535 || e<0 || e>=255 || b<0 || b>=255 || h<0 || h>=255)throw new IllegalArgumentException("auxiliary raw");
         int w=c*20+e*10+b*20+h*100;if(w>30000)throw new IllegalArgumentException("auxiliary watts");return w;
     }
     public synchronized Snapshot poll() throws Exception {
-        int live=-1;Double soc=null,odo=null;Integer range=null;boolean liveAux=false;long sampledNs=0;
+        int live=-1,plugged=-1;Double soc=null,odo=null;Integer range=null;boolean liveAux=false;long sampledNs=0;
         try {
             if(adapter==null){
                 ClassLoader parent=(ClassLoader)service.getClass().getMethod("getClassLoader").invoke(service);
@@ -156,6 +159,7 @@ public final class VehicleSource {
         } catch(Exception failure){adapter=null;}
         try {
             if(hev(27,null)!=2)throw new IOException("CAN generation");
+            plugged=charging(hev(3,0x1d),hev(3,0x28));
             live=auxiliary(hev(3,0x4f),hev(3,0x24),hev(3,0x33),hev(3,0x43));long now=System.nanoTime();
             Integer held=holdAuxiliary(lastAuxiliary,auxiliaryHeldNs,live,now);
             if(!held.equals(lastAuxiliary)){lastAuxiliary=held;auxiliaryHeldNs=now;}
@@ -166,7 +170,9 @@ public final class VehicleSource {
         long now=System.nanoTime();
         String note=calibration.observe(now,soc,odo,auxW),charged=chargeCurve.observe(elapsedNs(),System.currentTimeMillis(),soc,odo);
         if(charged!=null)note=note==null?charged:note+"; "+charged;
-        Snapshot s=encode(minWh,maxWh,charging,consumption,soc,range,lastAuxiliary,liveAux);s.note=note;return s;
+        Snapshot s=encode(minWh,maxWh,charging,consumption,soc,range,lastAuxiliary,liveAux);s.note=note;
+        if(plugged>=0){s.values[9]=plugged;s.values[10]=1;}
+        return s;
     }
     /** Contract changes make Apple Maps re-plan the route, so live auxiliary power is rounded to 100 W
      *  and only replaces the sent value after moving 300 W or more, at most every five minutes. */
@@ -178,7 +184,7 @@ public final class VehicleSource {
     }
     static boolean fresh(long sampled,long now){long age=now-sampled;return sampled!=0 && age>=0 && age<=15000000000L;}
     static Snapshot encode(int min,int max,String ch,String co,Double percent,Integer range,Integer aux,boolean liveAux) throws Exception {
-        int[] values={min,max,0,0,0,0,0,0,0};
+        int[] values={min,max,0,0,0,0,0,0,0,0,0};   // libcarplayev.so's Sample
         if(percent!=null && range!=null){
             double p=percent.doubleValue();int r=range.intValue();
             if(Double.isNaN(p) || Double.isInfinite(p) || p<0 || p>100 || r<0 || r>=2000)throw new IllegalArgumentException("sample");

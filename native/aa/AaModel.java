@@ -21,15 +21,15 @@ final class AaModel {
     private AaModel() {}
 
     /** the message as it goes out: type 0x8003 (sensor batch), then the batch */
-    static byte[] frame(VehicleSource.Snapshot s, double whPerM) throws Exception {
+    static byte[] frame(VehicleSource.Snapshot s, double whPerM, int massKg) throws Exception {
         Out o = new Out();
         o.b.write(0x80);
         o.b.write(0x03);
-        o.msg(23, model(s, whPerM));
+        o.msg(23, model(s, whPerM, massKg));
         return o.b.toByteArray();
     }
 
-    static Out model(VehicleSource.Snapshot s, double whPerM) throws Exception {
+    static Out model(VehicleSource.Snapshot s, double whPerM, int massKg) throws Exception {
         JSONObject ch = new JSONObject(new String(s.charging, "UTF-8")).getJSONObject("vehicle_parameters");
         JSONArray e = ch.getJSONArray("vehicle_energy_axis_wh"), w = ch.getJSONArray("vehicle_charge_axis_w");
         double k = RoadModel.factor(whPerM);
@@ -37,7 +37,7 @@ final class AaModel {
 
         Out m = new Out();
         Out battery = new Out();
-        battery.msg(2, quantity(s.values[0]));
+        battery.msg(2, quantity(massKg));
         battery.msg(3, quantity(s.values[2]));
         battery.msg(4, quantity(max));
         battery.real(6, 1.225f);

@@ -34,8 +34,12 @@ each component, and bin/livepatch lets libiap2session take them (a 6-entry copy 
 parameters 22-26; the cave hands them to `rg.c` (`rgEv()` = change count, stop type, DC, power W, arrival Wh). `Ev.noti` takes
 the guidance state, time and distance from the RouteGuidanceUpdate and calls `Precondition.update(stop type 2 or 3 and DC, ...)`.
 `Precondition` is HMG-API's conditioning: route km and minutes, then the station event once, the route values every 5 s, the
-stop as `2047, 1023, 0 0`; it is not started when the car isn't READY, the owner's setting is off or the car is already
-conditioning, and gives up when the indicator isn't on in 2 minutes. Test: `tools/addons/evtest` (README there).
+stop as `2047, 1023, 0 0`; it is not started when the car isn't READY, the owner's setting is off, the car is already
+conditioning or the charger is more than 60 minutes away. It then waits for as long as the route lasts: the car decides when
+to heat, and an EV6 took 14 and 33 minutes. During a brief reroute, a non-charger update or a lost CarPlay link, keep the last
+charger distance and time for up to 60 s. Arrival clears that request before a newer stop can be announced, even when
+both updates reach the worker together. Ending guidance or the Android Auto session also clears it without a hold.
+Test: `native/tests/PreconditionWaitTest.java`.
 
 ## Android Auto (`aa/`)
 
@@ -65,7 +69,7 @@ Until a band is confirmed the profile's curve goes as it is; after, the curve go
 unconfirmed points from the profile's curve; from the next start, to both phones. A session needs about 15-20 % of charge to
 save anything (its first and last band are left out), so 0-10 % and 80-100 % mostly stay the profile's; a sharp step in the
 real curve comes out smoothed over one to two bands. To start again, delete the file. `AaModel` writes it as Google's energy model: `0x8003`, then a sensor batch
-with field 23. Fields used: 1 battery (2 reserve, 3 current, 4 full, Wh; 6 air density), 2 road load (1 A, 2 B, 3 C), 3.7 drive
+with field 23. Fields used: 1 battery (2 the car's mass, kg; 3 current, 4 full, Wh; 6 air density), 2 road load (1 A, 2 B, 3 C), 3.7 drive
 losses, 4.1 charge power by energy, 5.4 pack losses, 7 climate power by temperature, 8.1 charging times by charger power.
 Google doesn't publish the format: the numbers come from aa-proxy-rs's `ev.proto` and willemcvu/egmp-aa-ev-feat's research notes
 (no code or tables from either). `bin/livepatch` kind `aa` lets the receiver library pass the sensor on.

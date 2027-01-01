@@ -29,7 +29,7 @@ public final class Aa {
     static final String LIB = "/system/lib/libautoreceiver_infobank.so";
     /** what livepatch leaves in the library (livepatch_addons.c AA_MARKER) */
     static final byte[] MARKER = {'e', 'p', 'p', 'a', 'a', 'e', 'v', '1'};
-    static final long FIRST_MS = 10000, POLL_MS = 5000, REPEAT_MS = 60000;
+    static final long FIRST_MS = 10000, POLL_MS = 5000, LOG_MS = 60000;
     /** the nav watcher's period, and how long a trip stays good: Google Maps sends one about every second */
     static final long NAV_MS = 3000, TRIP_STALE_MS = 60000;
     static final int STATUS_INACTIVE = 2;
@@ -281,20 +281,29 @@ public final class Aa {
                     profile = Profile.forCar(car);
                 }
                 VehicleSource v = new VehicleSource(c, profile);
+                int massKg = Profile.massKg(profile);
                 m.log("Android Auto: consumption scale at 110 km/h " + v.roadScale + (v.roadScale == 1 ? " (the model's table; learning)" : " (learned from driving)"));
                 m.log("Android Auto: DC charging curve: " + v.learnedChargeBands + " of 20 bands learned from charging, the rest the profile's");
                 byte[] last = null;
                 long at = 0;
+                boolean lost = false;
                 while (!over()) {
                     try {
                         VehicleSource.Snapshot s = v.poll();
                         if (s.note != null) m.log("Android Auto: " + s.note);
                         // without a live reading nothing is sent: Maps keeps the last model (0 % is a reading)
-                        if (s.values[7] == 1) {
-                            byte[] f = AaModel.frame(s, v.roadWhPerM);
+                        boolean live = s.values[7] == 1;
+                        if (live == lost) {
+                            lost = !live;
+                            m.log("Android Auto: " + (lost ? "no battery reading from the car; Google Maps keeps the last one" : "the car's battery reading is back"));
+                        }
+                        if (live) {
+                            byte[] f = AaModel.frame(s, v.roadWhPerM, massKg);
+                            // every time, changed or not: the library drops one sent before the phone opens the sensor channel
+                            // without saying so, and Maps opened mid-drive needs one
+                            if (!send(f)) return;
                             long now = System.nanoTime() / 1000000;
-                            if (!Arrays.equals(f, last) || now - at >= REPEAT_MS) {
-                                if (!send(f)) return;
+                            if (!Arrays.equals(f, last) || now - at >= LOG_MS) {
                                 last = f;
                                 at = now;
                                 m.log("Android Auto: energy model sent, " + f.length + " B, soc_e3=" + s.values[3] + " current_wh="
