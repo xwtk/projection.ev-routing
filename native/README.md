@@ -25,6 +25,22 @@ control session's mutex (`iAP2ControlVehicleStatusUpdatesAfterStart`) and the se
 No library version is required: a library without these is refused at install. `lib/` is its source: `tools/addons/native.py ev` with NDK r21e's
 clang and LLD built the first `files/libcarplayev.so` byte for byte; the current one is NDK r27d's (the same code, a different layout).
 
+## Wireless CarPlay battery data trial (#11)
+
+Off by default. For a **confirmed originally wired** US EV6 on `CVEV.USA.0000.V015.012.260507` only.
+Do not enable on factory wireless cars. Installation is not consent: `ev_wired_ev6_trial=1` in
+`/data/nemesis/epp/settings` opts in at Iap2ServerApp startup with EV Routing on. Set it to `0` before
+restarting to restore the unfiltered pairing advertisement. EPP settings can survive package removal.
+For the control and trial, use the same package and change only `ev_wired_ev6_trial` before restarting.
+
+In the existing `writeToParcel` patch, immediately after `getSupportFeature` returns its fresh group in
+`v22`, move it into `v1` and call `Ev.wirelessFeatures(v0, v1)` (`v0` is the initialization message).
+Keep this call when regenerating the pack. Component 5 and transport 1 must agree. Omit only feature
+`0x3d` from this list to test whether a second iOS accessory record displaces the car after `navd` restarts.
+The stock flag, USB, model information and battery sender stay unchanged. Look for `omitted legacy pairing`
+in the head-unit log. That proves only the local edit. Check pairing and reconnection, then confirm the
+phone retains the car and processes changing battery data after a same-session `navd` restart.
+
 ## Automatic battery preconditioning (`ev/Precondition.java`, `lib/rg.c`)
 
 Setting `ev_precondition` (default on) in `/data/nemesis/epp/settings`, read once at start like `ev_routing`; off, the app adds no

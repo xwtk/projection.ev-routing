@@ -17,6 +17,7 @@ public final class Ev {
     static final String VERSION = "0.4.3-ioniq6.15.2";
     private static final Map<Object, Boolean> STARTED = new WeakHashMap<Object, Boolean>();
     private static boolean booted;
+    private static boolean wiredTrial;   // published with mod after the owner opts in
     private static volatile Mod mod;
     private static volatile Precondition precondition;   // null: ev_precondition is off
     private static volatile boolean armed;   // libiap2session hands the phone's charging stop to libcarplayev.so (livepatch applied)
@@ -43,6 +44,15 @@ public final class Ev {
             enableGroups();
             if (Mod.precondition()) precondition = Precondition.create(m);
             else m.log("automatic preconditioning off (ev_precondition=0)");
+            if (Mod.on("ev_wired_ev6_trial", false)) {
+                try {
+                    String product = (String) Class.forName("android.os.SystemProperties").getMethod("get", String.class)
+                            .invoke(null, "ro.build.product");
+                    wiredTrial = trialBuild(product);
+                } catch (Exception e) {
+                    m.error("wireless EV trial unavailable", e);
+                }
+            }
             mod = m;
             m.state("loaded " + VERSION + " " + System.currentTimeMillis());
             m.log(VERSION + " loaded");
@@ -380,6 +390,42 @@ public final class Ev {
                 else if (id == 7) v[2] = last;
             }
         }
+    }
+
+    static boolean trialBuild(String product) {
+        return "CVEV.USA.0000.V015.012.260507".equals(product);
+    }
+
+    /** writeToParcel, just after getSupportFeature. Never change the process-wide pairing flag. */
+    public static void wirelessFeatures(Object info, Object group) {
+        Mod m = mod;
+        if (m == null || !wiredTrial || group == null) return;
+        try {
+            // Resolve only on the trial build. A new Porter reference would also be required on unrelated firmware.
+            int component = (Integer) Class.forName("com.tcc.iap2server.Iap2Service").getMethod("getComponent").invoke(null);
+            java.lang.reflect.Field transport = info.getClass().getDeclaredField("iAP2TransportType");
+            transport.setAccessible(true);
+            if (filterPairing(component, transport.getInt(info), group))
+                m.log("CarPlayEV wireless trial: omitted legacy pairing (0x3d)");
+        } catch (Exception e) {
+            m.error("wireless EV trial skipped", e);
+        }
+    }
+
+    static boolean filterPairing(int component, int transport, Object group) throws Exception {
+        if (component != 5 || transport != 1) return false;
+        // This build serializes mObjList.size() and its items. Remove the feature, not individual message IDs.
+        java.lang.reflect.Field field = group.getClass().getDeclaredField("mObjList");
+        field.setAccessible(true);
+        java.util.List<?> items = (java.util.List<?>) field.get(group);
+        java.lang.reflect.Method id = group.getClass().getMethod("getItemId", int.class);
+        for (int i = 0; i < items.size(); i++) {
+            if ((Integer) id.invoke(group, i) == 0x3d) {
+                items.remove(i);
+                return true;
+            }
+        }
+        return false;
     }
 
     /** the vehicle information and vehicle status groups in the iAP2 identification */
